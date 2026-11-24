@@ -1,3 +1,20 @@
+## 1.0.0 (Unreleased)
+
+BREAKING CHANGES:
+
+* **`apple screenshots capture` is removed.** It only drove `xcrun simctl`
+  and never touched App Store Connect, the same reason the CLI does not wrap
+  `xcodebuild`. `apple_app_screenshot_set` still uploads the files. The same
+  steps are four `simctl` calls in a script:
+
+  ```sh
+  xcrun simctl bootstatus "$UDID" -b
+  xcrun simctl status_bar "$UDID" override --time 9:41 --batteryState charged \
+    --batteryLevel 100 --cellularBars 4 --wifiBars 3
+  xcrun simctl io "$UDID" screenshot --type=jpeg home.jpg   # JPEG: no alpha channel
+  xcrun simctl status_bar "$UDID" clear
+  ```
+
 ## 0.6.0 (November 29, 2026)
 
 FEATURES:
