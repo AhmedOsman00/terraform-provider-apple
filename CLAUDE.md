@@ -70,8 +70,7 @@ The actions that go with the provider's state, released separately (see
 Releasing). Terraform holds state; the CLI does what a state cannot describe:
 `version next/set/current`, `release preflight/submit`,
 `release phased status/pause/resume/complete`, `build verify/upload/wait`,
-`testflight notes`, `signing install/clean/encrypt`, `screenshots capture` and
-`terraform export`.
+`testflight notes`, `signing install/clean/encrypt` and `terraform export`.
 It imports `internal/apple` (and `internal/export`, which imports only
 `internal/apple`) and nothing from `internal/provider`, and never runs
 `terraform` (other than the read-only `terraform output` behind `signing

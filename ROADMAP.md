@@ -164,7 +164,7 @@ invitations; `app` = listing.
       `apple_bundle_id`, `apple_merchant_id`, `apple_pass_type_id`,
       `apple_beta_group_build`, `apple_beta_build_localization`,
       `apple_subscription_price`, `apple_subscription_introductory_offer(_schedule)`,
-      `apple_ci_workflow` and its four data sources, `apple screenshots capture`,
+      `apple_ci_workflow` and its four data sources,
       `apple terraform export` (`TestAccExport_firstPlanChangesNothing`).
   - [x] 2026-11-29, provider 0.13.0, on the test app: every Bundle ID, Merchant
         ID and Pass Type ID test, `TestAccSubscriptionResource_completesMetadata`
@@ -186,8 +186,8 @@ invitations; `app` = listing.
         `apple_beta_group_build` and `apple_beta_build_localization`. fenn's
         builds will not do: the build localization test writes and then
         deletes a German note, which fenn's builds already carry.
-  - [ ] `apple screenshots capture`, which needs a simulator rather than the
-        acceptance suite.
+  - [x] `apple screenshots capture`: removed for CLI 1.0.0 instead (2026-11-30).
+        It only drove `xcrun simctl`, which a script does as well.
 - [ ] Every new resource from section 6 before it ships. Promotional offers
       and the introductory offers listing ran live on 2026-11-29; phased release
       waits on fenn-money's next release.
