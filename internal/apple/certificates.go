@@ -108,18 +108,65 @@ func (c *Client) GetCertificateBySerialNumber(serialNumber string) (*models.Cert
 	return nil, fmt.Errorf("certificate with serial number '%s' not found", serialNumber)
 }
 
-// GetCertificateByName finds a Certificate by its display name.
+// GetCertificateByName finds the one Certificate whose display name or name is
+// name, and errors when several match.
+//
+// Apple derives a certificate's display name from the person or team it was
+// issued to, so every certificate on a team usually shares one. Returning the
+// first match adopted whichever certificate Apple happened to list first.
 func (c *Client) GetCertificateByName(name string) (*models.Certificate, error) {
 	certificates, err := c.GetCertificates()
 	if err != nil {
 		return nil, err
 	}
 
+	return certificateNamed(certificates, name)
+}
+
+// FindCertificate finds a Certificate by Apple's ID, its serial number, or a
+// display name or name only one certificate carries, in that order, from one
+// listing of the team's certificates. It is what import accepts.
+func (c *Client) FindCertificate(identifier string) (*models.Certificate, error) {
+	certificates, err := c.GetCertificates()
+	if err != nil {
+		return nil, err
+	}
+
 	for _, certificate := range certificates {
-		if certificate.Attributes.DisplayName == name || certificate.Attributes.Name == name {
+		if certificate.ID == identifier {
+			return &certificate, nil
+		}
+	}
+	for _, certificate := range certificates {
+		if strings.EqualFold(certificate.Attributes.SerialNumber, identifier) {
 			return &certificate, nil
 		}
 	}
 
-	return nil, fmt.Errorf("certificate with name '%s' not found", name)
+	return certificateNamed(certificates, identifier)
+}
+
+// certificateNamed returns the certificate whose display name or name is name,
+// refusing to choose between several.
+func certificateNamed(certificates []models.Certificate, name string) (*models.Certificate, error) {
+	var matches []models.Certificate
+	for _, certificate := range certificates {
+		if certificate.Attributes.DisplayName == name || certificate.Attributes.Name == name {
+			matches = append(matches, certificate)
+		}
+	}
+
+	switch len(matches) {
+	case 0:
+		return nil, fmt.Errorf("certificate with name '%s' not found", name)
+	case 1:
+		return &matches[0], nil
+	}
+
+	serials := make([]string, len(matches))
+	for i, certificate := range matches {
+		serials[i] = certificate.Attributes.SerialNumber
+	}
+	return nil, fmt.Errorf("%d certificates are named '%s' (serial numbers %s); use the serial number or Apple's certificate ID instead",
+		len(matches), name, strings.Join(serials, ", "))
 }

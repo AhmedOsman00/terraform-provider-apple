@@ -65,11 +65,13 @@ func TestAccCertificateResource_basic(t *testing.T) {
 				ImportStateVerify:       true,
 				ImportStateVerifyIgnore: []string{"csr_content", "early_renewal_hours"},
 			},
-			// Import by the display name Apple assigned.
+			// Import by Apple's ID. Not by display name: Apple derives it from
+			// whoever the certificate was issued to, so the team's certificates
+			// usually share one and import refuses to pick.
 			{
 				ResourceName:            "apple_certificate.test",
 				ImportState:             true,
-				ImportStateIdFunc:       testAccCertificateImportIDFunc("apple_certificate.test", "display_name"),
+				ImportStateIdFunc:       testAccCertificateImportIDFunc("apple_certificate.test", "id"),
 				ImportStateVerify:       true,
 				ImportStateVerifyIgnore: []string{"csr_content", "early_renewal_hours"},
 			},

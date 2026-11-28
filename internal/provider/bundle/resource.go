@@ -368,12 +368,12 @@ func (r *bundleIDResource) ImportState(ctx context.Context, req resource.ImportS
 	var bundleID *models.BundleID
 	var err error
 
-	// Try to import by Apple ID first (if it looks like an Apple ID)
-	if strings.HasPrefix(importID, "bundle-") || len(importID) > 50 {
+	// A bundle identifier always has a dot (BundleIdentifierValidator requires
+	// one); Apple's ID is a short alphanumeric such as Q7XP9R2K4M, with none.
+	if bundleIDImportIsAppleID(importID) {
 		tflog.Debug(ctx, "Attempting import by Apple Bundle ID")
 		bundleID, err = r.client.GetBundleID(importID)
 	} else {
-		// Try to import by Bundle identifier (reverse domain format)
 		tflog.Debug(ctx, "Attempting import by Bundle identifier")
 		bundleID, err = r.client.GetBundleIDByIdentifier(importID)
 	}
@@ -435,4 +435,10 @@ func (r *bundleIDResource) Configure(_ context.Context, req resource.ConfigureRe
 	}
 
 	r.client = client
+}
+
+// bundleIDImportIsAppleID reports whether an import ID is Apple's record ID
+// rather than a bundle identifier, which always carries a dot.
+func bundleIDImportIsAppleID(importID string) bool {
+	return !strings.Contains(importID, ".")
 }
