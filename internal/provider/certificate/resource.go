@@ -481,30 +481,22 @@ func (r *certificateResource) ImportState(ctx context.Context, req resource.Impo
 		return
 	}
 
-	var certificate *models.Certificate
-	var err error
-
-	// Try to import by Apple ID first (if it looks like an Apple ID)
-	if strings.HasPrefix(importID, "cert-") || len(importID) > 50 {
-		tflog.Debug(ctx, "Attempting import by Apple Certificate ID")
-		certificate, err = r.client.GetCertificate(importID)
-	} else {
-		// Try to import by serial number or name
-		tflog.Debug(ctx, "Attempting import by serial number or name")
-
-		// First try by serial number
-		certificate, err = r.client.GetCertificateBySerialNumber(importID)
-		if err != nil {
-			// If that fails, try by name
-			certificate, err = r.client.GetCertificateByName(importID)
-		}
-	}
-
+	// Apple's ID, the serial number, or a name only one certificate carries --
+	// matched against one listing. Apple's IDs are short alphanumerics such as
+	// A45P3K3D2H, so the shape of the identifier cannot say which it is.
+	certificate, err := r.client.FindCertificate(importID)
 	if err != nil {
 		tflog.Error(ctx, "Failed to import Certificate", map[string]interface{}{
 			"import_id": importID,
 			"error":     err.Error(),
 		})
+		if strings.Contains(err.Error(), "certificates are named") {
+			resp.Diagnostics.AddError(
+				"Ambiguous Certificate Name",
+				fmt.Sprintf("More than one certificate matches '%s', so the import cannot tell which was meant: %s", importID, err.Error()),
+			)
+			return
+		}
 		resp.Diagnostics.AddError(
 			"Certificate Not Found",
 			fmt.Sprintf("Could not find Certificate with identifier '%s'. Please verify the identifier exists in your Apple Developer account. Error: %s", importID, err.Error()),

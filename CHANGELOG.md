@@ -19,6 +19,15 @@ BUG FIXES:
   seconds, so a refresh right after an apply, such as a CI drift check, read
   the old `content_rights_declaration` and planned to set it again. The write
   now waits briefly until Apple's reads catch up.
+* **Importing an `apple_certificate` by display name no longer adopts the
+  wrong certificate.** Apple derives the display name from whoever the
+  certificate was issued to, so a team's certificates usually share one, and
+  import took whichever Apple listed first. A name that several certificates
+  carry is now refused, with their serial numbers.
+* **`apple_certificate` and `apple_bundle_id` can be imported by Apple's ID.**
+  Import recognised Apple's ID only by a `cert-` or `bundle-` prefix or a
+  length over fifty characters, which no Apple ID has, so the documented ID
+  form failed with "not found".
 * **`apple_user_invitation` no longer resends an imported invitation that
   allows provisioning.** `provisioning_allowed` defaulted to `false` and forces
   replacement, so a configuration that left it out cancelled the invitation and
