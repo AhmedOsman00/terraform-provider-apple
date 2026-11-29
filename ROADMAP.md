@@ -235,9 +235,12 @@ invitations; `app` = listing.
 - [x] **Release as a draft and publish once every asset is attached**
       (`release.draft: true` in `.goreleaser.yml`, then `gh release edit
       --draft=false`), so neither registry ingests half a release.
-- [ ] Run the release job in a GitHub `release` environment that holds the
-      signing key and admits only `v*` / `cli-v*` tags.
-- [ ] `SECURITY.md` with a contact, and `CODEOWNERS`.
+- [x] Run the release job in a GitHub `release` environment that admits only
+      `v*` / `cli-v*` tags (2026-11-29). The signing secrets stay repository
+      secrets: the GPG key's passphrase is held only by `PASSPHRASE`, which
+      can't be read back, so moving them waits for a new signing key.
+- [x] `SECURITY.md` with a contact, and `CODEOWNERS`. Private vulnerability
+      reporting, which `SECURITY.md` points to, enabled 2026-11-29.
 
 ## 6. Features that make it complete
 
