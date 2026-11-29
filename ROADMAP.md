@@ -248,7 +248,7 @@ For 1.0, subscription offers (each a resource plus a listing data source, with
 an exporter or a recorded reason to leave it out, an `introducedIn` entry and
 an example):
 
-- [ ] **Promotional offers** (`apple_subscription_promotional_offer(s)`): the
+- [x] **Promotional offers** (`apple_subscription_promotional_offer(s)`): the
       discounts an app presents to existing and lapsed subscribers, requested by
       `offer_code` with a server-computed signature. Apple's update request
       carries only the prices, so `prices` changes in place and everything else
@@ -263,7 +263,9 @@ an example):
         every price inline, since Apple refuses one named by ID. A free offer's
         prices take a territory alone, and an offer needs an availability but
         no subscription price.
-  - [ ] A live run of a paid (`PAY_AS_YOU_GO` / `PAY_UP_FRONT`) offer.
+  - [x] A live run of a paid offer: `TestAccSubscriptionPromotionalOfferResource_paid`
+        (2026-11-29, passed), a `PAY_AS_YOU_GO` offer in USA and GBR whose
+        prices then change in place.
 - [ ] **Win-back offers** (`apple_subscription_win_back_offer(s)`): eligibility
       (paid tenure, months since lapsing, wait between redemptions), dates,
       priority and promotion change in place; prices, mode, duration and
