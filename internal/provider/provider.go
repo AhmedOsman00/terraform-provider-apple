@@ -378,6 +378,7 @@ func (p *appleProvider) DataSources(_ context.Context) []func() datasource.DataS
 		subscription.NewSubscriptionsDataSource,
 		subscription.NewSubscriptionPricePointsDataSource,
 		subscription.NewSubscriptionPricePointEqualizationsDataSource,
+		subscription.NewSubscriptionIntroductoryOffersDataSource,
 		inapppurchase.NewInAppPurchasesDataSource,
 		inapppurchase.NewInAppPurchasePricePointsDataSource,
 		inapppurchase.NewInAppPurchasePricePointEqualizationsDataSource,

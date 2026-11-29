@@ -1,3 +1,14 @@
+## 0.12.0 (Unreleased)
+
+FEATURES:
+
+* **New data source: `apple_subscription_introductory_offers`.** Lists a
+  subscription's introductory offers, one record per offer with its territory,
+  mode, duration, periods, price point and dates. `territories` is sent to
+  Apple as a filter, `offer_mode` is applied in memory, and the usual `limit`,
+  `sort_by` and `sort_order` apply, ordered by territory then start date by
+  default.
+
 ## 0.11.0 (November 29, 2026)
 
 FEATURES:

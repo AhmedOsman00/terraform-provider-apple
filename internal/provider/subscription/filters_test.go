@@ -1165,3 +1165,90 @@ func TestPlanPriceChangesSendsTheConfiguredInstruction(t *testing.T) {
 		t.Errorf("planType = %v, want MONTHLY", c.PlanType)
 	}
 }
+
+func listedOffer(id, territory string, mode models.SubscriptionOfferMode, start, end string) models.SubscriptionIntroductoryOffer {
+	offer := models.SubscriptionIntroductoryOffer{ID: id}
+	if mode != "" {
+		offer.Attributes.OfferMode = &mode
+	}
+	if start != "" {
+		offer.Attributes.StartDate = &start
+	}
+	if end != "" {
+		offer.Attributes.EndDate = &end
+	}
+	if territory != "" {
+		offer.Relationships = &models.SubscriptionIntroductoryOfferRelationships{
+			Territory: &models.ResourceIdentifier{Data: models.ResourceData{Type: "territories", ID: territory}},
+		}
+	}
+	return offer
+}
+
+func listedOffers() []models.SubscriptionIntroductoryOffer {
+	return []models.SubscriptionIntroductoryOffer{
+		listedOffer("usa", "USA", models.SubscriptionOfferModeFreeTrial, "2026-01-01", ""),
+		listedOffer("gbr-later", "GBR", models.SubscriptionOfferModePayAsYouGo, "2026-06-01", "2026-12-31"),
+		listedOffer("gbr", "GBR", models.SubscriptionOfferModePayUpFront, "2026-02-01", "2026-03-31"),
+		listedOffer("egy", "EGY", models.SubscriptionOfferModeFreeTrial, "2026-03-01", "2027-01-31"),
+		// Apple omits what it has no value for; neither a filter nor a sort
+		// may panic on it.
+		listedOffer("bare", "", "", "", ""),
+	}
+}
+
+func offerIDs(list []models.SubscriptionIntroductoryOffer) []string {
+	out := make([]string, 0, len(list))
+	for _, o := range list {
+		out = append(out, o.ID)
+	}
+	return out
+}
+
+func TestFilterIntroductoryOffers(t *testing.T) {
+	tests := []struct {
+		name    string
+		filters IntroductoryOfferFilters
+		want    []string
+	}{
+		{"no filter keeps everything", IntroductoryOfferFilters{}, []string{"usa", "gbr-later", "gbr", "egy", "bare"}},
+		{"free trials", IntroductoryOfferFilters{OfferMode: "FREE_TRIAL"}, []string{"usa", "egy"}},
+		{"pay up front", IntroductoryOfferFilters{OfferMode: "PAY_UP_FRONT"}, []string{"gbr"}},
+		{"no match", IntroductoryOfferFilters{OfferMode: "NOPE"}, []string{}},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			got := offerIDs(FilterIntroductoryOffers(listedOffers(), tt.filters))
+			if !equalStrings(got, tt.want) {
+				t.Errorf("got %v, want %v", got, tt.want)
+			}
+		})
+	}
+}
+
+func TestSortIntroductoryOffers(t *testing.T) {
+	tests := []struct {
+		sortBy, sortOrder string
+		want              []string
+	}{
+		// The default orders by territory then start date.
+		{"", "", []string{"bare", "egy", "gbr", "gbr-later", "usa"}},
+		{"territory", "asc", []string{"bare", "egy", "gbr", "gbr-later", "usa"}},
+		{"territory", "desc", []string{"usa", "gbr-later", "gbr", "egy", "bare"}},
+		{"start_date", "asc", []string{"bare", "usa", "gbr", "egy", "gbr-later"}},
+		// An offer with no end sorts as "", so it ties with the bare one and
+		// the tiebreak (territory) decides between them.
+		{"end_date", "asc", []string{"bare", "usa", "gbr", "gbr-later", "egy"}},
+		{"end_date", "desc", []string{"egy", "gbr-later", "gbr", "usa", "bare"}},
+		{"offer_mode", "asc", []string{"bare", "egy", "usa", "gbr-later", "gbr"}},
+	}
+	for _, tt := range tests {
+		t.Run(tt.sortBy+"_"+tt.sortOrder, func(t *testing.T) {
+			offers := listedOffers()
+			SortIntroductoryOffers(offers, tt.sortBy, tt.sortOrder)
+			if got := offerIDs(offers); !equalStrings(got, tt.want) {
+				t.Errorf("got %v, want %v", got, tt.want)
+			}
+		})
+	}
+}

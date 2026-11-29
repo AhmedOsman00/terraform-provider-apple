@@ -247,6 +247,66 @@ data "apple_subscription_price_point_equalizations" "narrowed" {
 	})
 }
 
+// TestAccSubscriptionIntroductoryOffersDataSource_basic lists the two offers
+// the schedule test creates (a USA free trial and a GBR paid offer), so it
+// creates nothing that test does not and the subscription's destroy removes it.
+func TestAccSubscriptionIntroductoryOffersDataSource_basic(t *testing.T) {
+	referenceName := "Terraform Intro List " + acctest.RandString(6)
+	productID := testAccSubscriptionProductID()
+	name := testAccProductName("Pro Intro List")
+
+	resource.Test(t, resource.TestCase{
+		PreCheck:                 func() { testAccPreCheckSubscription(t) },
+		ProtoV6ProviderFactories: testAccProtoV6ProviderFactories,
+		CheckDestroy: testAccCheckDestroyAll(
+			testAccCheckSubscriptionDestroy,
+			testAccCheckSubscriptionGroupDestroy,
+		),
+		Steps: []resource.TestStep{
+			{
+				Config: testAccSubscriptionIntroductoryOfferScheduleConfig(referenceName, productID, name, false) + `
+data "apple_subscription_introductory_offers" "all" {
+  subscription_id = apple_subscription.test.id
+
+  depends_on = [apple_subscription_introductory_offer_schedule.test]
+}
+
+data "apple_subscription_introductory_offers" "gbr" {
+  subscription_id = apple_subscription.test.id
+  territories     = ["GBR"]
+
+  depends_on = [apple_subscription_introductory_offer_schedule.test]
+}
+
+data "apple_subscription_introductory_offers" "trials" {
+  subscription_id = apple_subscription.test.id
+  offer_mode      = "FREE_TRIAL"
+
+  depends_on = [apple_subscription_introductory_offer_schedule.test]
+}
+`,
+				Check: resource.ComposeAggregateTestCheckFunc(
+					// Ordered by territory by default, so GBR comes first.
+					resource.TestCheckResourceAttr("data.apple_subscription_introductory_offers.all", "total_count", "2"),
+					resource.TestCheckResourceAttr("data.apple_subscription_introductory_offers.all", "introductory_offers.0.territory_id", "GBR"),
+					resource.TestCheckResourceAttr("data.apple_subscription_introductory_offers.all", "introductory_offers.0.offer_mode", "PAY_AS_YOU_GO"),
+					resource.TestCheckResourceAttrSet("data.apple_subscription_introductory_offers.all", "introductory_offers.0.price_point_id"),
+					resource.TestCheckResourceAttr("data.apple_subscription_introductory_offers.all", "introductory_offers.1.territory_id", "USA"),
+					resource.TestCheckNoResourceAttr("data.apple_subscription_introductory_offers.all", "introductory_offers.1.price_point_id"),
+					resource.TestCheckResourceAttrSet("data.apple_subscription_introductory_offers.all", "introductory_offers.1.start_date"),
+					// The territory filter is Apple's, so total_count drops with it.
+					resource.TestCheckResourceAttr("data.apple_subscription_introductory_offers.gbr", "total_count", "1"),
+					resource.TestCheckResourceAttr("data.apple_subscription_introductory_offers.gbr", "introductory_offers.0.territory_id", "GBR"),
+					// offer_mode is applied in memory, so only filtered_count does.
+					resource.TestCheckResourceAttr("data.apple_subscription_introductory_offers.trials", "total_count", "2"),
+					resource.TestCheckResourceAttr("data.apple_subscription_introductory_offers.trials", "filtered_count", "1"),
+					resource.TestCheckResourceAttr("data.apple_subscription_introductory_offers.trials", "introductory_offers.0.territory_id", "USA"),
+				),
+			},
+		},
+	})
+}
+
 func testAccSubscriptionsDataSourceConfig(referenceName, primary, secondary string) string {
 	return testAccSubscriptionConfig(referenceName, primary, testAccProductName("Pro Monthly"), "ONE_MONTH") + fmt.Sprintf(`
 resource "apple_subscription" "second" {
