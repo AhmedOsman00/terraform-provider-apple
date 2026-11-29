@@ -1219,6 +1219,23 @@ new resource needs a case, or a reason it has none. A case that needs a
 resource newer than the release being upgraded from sets `since` and skips
 until that release exists.
 
+**Import upgrade tests** (`internal/provider/import_upgrade_test.go`) cover state
+written by an **import** rather than an apply, which is the kind of regression
+the profile import was. `TestAccUpgradeImport/<case>` reuses every upgrade case
+in four steps: apply with the previous release and record each resource's import
+ID from state, drop everything from state with `removed` blocks (`destroy =
+false`, so Apple keeps the records), import it all again with the previous
+release through `import` blocks, then plan with the working tree and expect
+nothing. The import IDs reach step 3 through a config variable whose
+`MarshalJSON` reads them when the step runs (`lazyImportIDs`), because a
+step's config is fixed when the test case is built. Step 3's `importsCleanly`
+check fails when an address is not being imported, so the test cannot pass
+vacuously, and refuses a plan that destroys or replaces anything rather than
+applying it. `importID` maps every resource type to its import form;
+`TestImportUpgradeCasesKnowEveryImportID` fails on a type an upgrade case
+declares that it does not list, and on a configuration using `count` or
+`for_each`, which the address scan does not follow. Needs Terraform 1.7.
+
 Two things constrain what the acceptance tier is allowed to do:
 
 - **Devices are permanent.** Apple has no device delete, so `device_resource_test.go` registers two fake UDIDs that stay in the team forever and consume device slots. Nothing new should register devices — which is why the profile tests use `IOS_APP_STORE` (needs no devices) rather than a development or ad hoc type. The UDIDs are hardcoded and `Delete` only disables, so a second run of those tests hits Apple's 409 and fails on `Device Already Exists`: they pass once per team, ever. CI skips them for that reason; run them by hand when you have accepted the slots.

@@ -205,12 +205,17 @@ invitations; `app` = listing.
       0.8.2): every case that applied planned nothing. The run found two bugs,
       fixed in 0.8.3: the in-app purchase version 500 and the age rating
       questions Apple requires on a new app. Repeat once per release.
-- [ ] Run the four App Store version upgrade cases. They need a test app that
+- [ ] Run the App Store version upgrade cases (now five, with phased release),
+      apply and import alike. They need a test app that
       has shipped a release, because Apple will not create a second version
       while an unreleased first one is being prepared.
-- [ ] Upgrade tests for imports: import with the previous release, then plan
+- [x] Upgrade tests for imports: import with the previous release, then plan
       with the working tree. The profile import regression was of this kind,
       and `TestAccUpgrade` only covers state written by an apply.
+      `TestAccUpgradeImport` reuses every upgrade case. First run (2026-11-29,
+      from 0.13.0): 23 passed and none found a regression; the five App Store
+      version cases wait on the shipped test app, and eight skipped for want
+      of their guard variables.
 - [x] **Unit tests for create/read/update/delete code** that runs only against the
       live API today, through `httptest`, for the riskiest reconcilers:
   - [x] the subscription price schedule (read, import, delete, the error
