@@ -82,6 +82,14 @@ resource "apple_app_store_review_detail" "com_example_app_ios" {
 }
 
 import {
+  to = apple_app_store_version_phased_release.com_example_app_ios
+  id = "VER_NEW"
+}
+resource "apple_app_store_version_phased_release" "com_example_app_ios" {
+  app_store_version_id = apple_app_store_version.com_example_app_ios.id
+}
+
+import {
   to = apple_app_store_version.com_example_app_mac_os
   id = "VER_MAC"
 }

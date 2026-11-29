@@ -46,6 +46,11 @@ type fakeConnect struct {
 	submitted  []string
 	created    int
 
+	// phased holds each version's phased release state by version ID, or
+	// none when the version has no phased release.
+	phased       map[string]string
+	phasedWrites []string
+
 	mu        sync.Mutex
 	looks     int
 	whatsNew  map[string]string
@@ -113,6 +118,30 @@ func (f *fakeConnect) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		f.whatsNew[body.Data.Attributes.Locale] = body.Data.Attributes.WhatsNew
 		w.WriteHeader(http.StatusCreated)
 		fmt.Fprint(w, `{"data":{"type":"betaBuildLocalizations","id":"BL1","attributes":{}}}`)
+
+	case r.Method == http.MethodGet && strings.HasSuffix(r.URL.Path, "/appStoreVersionPhasedRelease"):
+		versionID := strings.TrimSuffix(strings.TrimPrefix(r.URL.Path, "/v1/appStoreVersions/"), "/appStoreVersionPhasedRelease")
+		state, ok := f.phased[versionID]
+		if !ok {
+			fmt.Fprint(w, `{"data":null}`)
+			return
+		}
+		fmt.Fprintf(w, `{"data":{"type":"appStoreVersionPhasedReleases","id":"P-%s","attributes":{"phasedReleaseState":%q,"currentDayNumber":3,"totalPauseDuration":1}}}`, versionID, state)
+
+	case r.Method == http.MethodPatch && strings.HasPrefix(r.URL.Path, "/v1/appStoreVersionPhasedReleases/P-"):
+		versionID := strings.TrimPrefix(r.URL.Path, "/v1/appStoreVersionPhasedReleases/P-")
+		var body struct {
+			Data struct {
+				Attributes struct {
+					PhasedReleaseState string `json:"phasedReleaseState"`
+				} `json:"attributes"`
+			} `json:"data"`
+		}
+		_ = json.NewDecoder(r.Body).Decode(&body)
+		state := body.Data.Attributes.PhasedReleaseState
+		f.phased[versionID] = state
+		f.phasedWrites = append(f.phasedWrites, versionID+" "+state)
+		fmt.Fprintf(w, `{"data":{"type":"appStoreVersionPhasedReleases","id":"P-%s","attributes":{"phasedReleaseState":%q,"currentDayNumber":3,"totalPauseDuration":1}}}`, versionID, state)
 
 	case r.Method == http.MethodGet && strings.HasPrefix(r.URL.Path, "/v1/appStoreVersions/") && strings.HasSuffix(r.URL.Path, "/build"):
 		if f.attachedBuild == "" {

@@ -8,6 +8,13 @@ FEATURES:
   Apple as a filter, `offer_mode` is applied in memory, and the usual `limit`,
   `sort_by` and `sort_order` apply, ordered by territory then start date by
   default.
+* **New resource: `apple_app_store_version_phased_release`.** Releases a
+  version over seven days to users with automatic updates. The resource's
+  presence is the setting; Apple's rollout `state`, `start_date`,
+  `current_day_number` and `total_pause_duration` are read-only, so Apple
+  moving the rollout on is never a diff. Destroy turns phased release off
+  before the rollout starts and leaves a started one alone. Import by the
+  version ID. `examples/app-listing` gains a `phased_release` variable.
 
 ## 0.11.0 (November 29, 2026)
 

@@ -37,5 +37,5 @@ apple release submit VERSION [flags]
 
 ### SEE ALSO
 
-* [apple release](apple_release.md)	 - Check an App Store release before it starts, and submit it for review
+* [apple release](apple_release.md)	 - Check an App Store release before it starts, submit it for review, and manage its phased release
 

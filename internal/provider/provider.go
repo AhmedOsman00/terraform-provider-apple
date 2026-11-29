@@ -408,6 +408,7 @@ func (p *appleProvider) Resources(_ context.Context) []func() resource.Resource 
 		app.NewAppStoreVersionResource,
 		app.NewAppStoreVersionLocalizationResource,
 		app.NewAppStoreReviewDetailResource,
+		app.NewPhasedReleaseResource,
 		app.NewAppPriceScheduleResource,
 		app.NewAppAvailabilityResource,
 		app.NewAppScreenshotSetResource,

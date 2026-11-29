@@ -156,6 +156,17 @@ func (f *fakeAccount) GetAppStoreReviewDetail(versionID string) (*models.AppStor
 	}}, nil
 }
 
+// GetAppStoreVersionPhasedRelease gives the version being prepared a phased
+// release that has not started.
+func (f *fakeAccount) GetAppStoreVersionPhasedRelease(versionID string) (*models.AppStoreVersionPhasedRelease, error) {
+	if versionID != "VER_NEW" {
+		return nil, errNotFound
+	}
+	return &models.AppStoreVersionPhasedRelease{ID: "PHASED1", Attributes: models.AppStoreVersionPhasedReleaseAttributes{
+		PhasedReleaseState: ptr(models.PhasedReleaseStateInactive),
+	}}, nil
+}
+
 func (f *fakeAccount) GetAppPrices(string) (*models.AppPriceSchedule, []models.AppPrice, error) {
 	return &models.AppPriceSchedule{ID: appID, Relationships: &models.AppPriceScheduleRelationships{BaseTerritory: id("territories", "USA")}},
 		[]models.AppPrice{{ID: "P1", Relationships: &models.AppPriceRelationships{AppPricePoint: id("appPricePoints", "eyJzIjoiMTAwMDAifQ")}}}, nil

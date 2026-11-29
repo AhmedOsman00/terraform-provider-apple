@@ -30,6 +30,7 @@ type Source interface {
 	GetAppStoreVersionBuild(versionID string) (*models.Build, error)
 	GetAppStoreVersionLocalizations(versionID string) ([]models.AppStoreVersionLocalization, error)
 	GetAppStoreReviewDetail(versionID string) (*models.AppStoreReviewDetail, error)
+	GetAppStoreVersionPhasedRelease(versionID string) (*models.AppStoreVersionPhasedRelease, error)
 	GetAppPrices(appID string) (*models.AppPriceSchedule, []models.AppPrice, error)
 	GetAppAvailabilityWithTerritories(appID string) (*models.AppAvailability, []models.TerritoryAvailability, error)
 

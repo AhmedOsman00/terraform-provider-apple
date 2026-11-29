@@ -531,6 +531,82 @@ func TestAccAppStoreReviewDetailResource_basic(t *testing.T) {
 	})
 }
 
+// TestAccPhasedReleaseResource_basic turns phased release on for a new
+// version and off again. The version is never submitted, so the rollout never
+// starts and destroy deletes the record rather than leaving it.
+func TestAccPhasedReleaseResource_basic(t *testing.T) {
+	versionString := testAccVersionString()
+
+	resource.Test(t, resource.TestCase{
+		PreCheck:                 func() { testAccPreCheckSubscription(t) },
+		ProtoV6ProviderFactories: testAccProtoV6ProviderFactories,
+		CheckDestroy:             testAccCheckAppStoreVersionDestroy,
+		Steps: []resource.TestStep{
+			{
+				Config: testAccPhasedReleaseConfig(versionString),
+				Check: resource.ComposeAggregateTestCheckFunc(
+					resource.TestCheckResourceAttrSet("apple_app_store_version_phased_release.test", "id"),
+					resource.TestCheckResourceAttr("apple_app_store_version_phased_release.test", "state", "INACTIVE"),
+					testAccCheckPhasedRelease("apple_app_store_version.test", true),
+				),
+			},
+			{
+				ResourceName:      "apple_app_store_version_phased_release.test",
+				ImportState:       true,
+				ImportStateIdFunc: testAccPhasedReleaseImportID,
+				ImportStateVerify: true,
+			},
+			// Removing the resource turns phased release off at Apple, since the
+			// rollout has not started.
+			{
+				Config: testAccAppStoreVersionConfig(versionString, "2026 Terraform", "MANUAL"),
+				Check:  testAccCheckPhasedRelease("apple_app_store_version.test", false),
+			},
+		},
+	})
+}
+
+func testAccPhasedReleaseConfig(versionString string) string {
+	return testAccAppStoreVersionConfig(versionString, "2026 Terraform", "MANUAL") + `
+resource "apple_app_store_version_phased_release" "test" {
+  app_store_version_id = apple_app_store_version.test.id
+}
+`
+}
+
+func testAccPhasedReleaseImportID(s *terraform.State) (string, error) {
+	rs, err := testAccStateResource(s, "apple_app_store_version_phased_release.test")
+	if err != nil {
+		return "", err
+	}
+	return rs.Attributes["app_store_version_id"], nil
+}
+
+// testAccCheckPhasedRelease asks Apple whether the version has a phased
+// release.
+func testAccCheckPhasedRelease(versionResource string, want bool) resource.TestCheckFunc {
+	return func(s *terraform.State) error {
+		rs, err := testAccStateResource(s, versionResource)
+		if err != nil {
+			return err
+		}
+		client, err := testAccAPIClient()
+		if err != nil {
+			return fmt.Errorf("could not build API client: %w", err)
+		}
+		_, err = client.GetAppStoreVersionPhasedRelease(rs.ID)
+		switch {
+		case err == nil && !want:
+			return fmt.Errorf("version %s still has a phased release at Apple", rs.ID)
+		case err != nil && want:
+			return fmt.Errorf("reading the phased release of version %s: %w", rs.ID, err)
+		case err != nil && !strings.Contains(err.Error(), "not found"):
+			return fmt.Errorf("reading the phased release of version %s: %w", rs.ID, err)
+		}
+		return nil
+	}
+}
+
 func testAccAppStoreVersionConfig(versionString, copyright, releaseType string) string {
 	return fmt.Sprintf(`
 resource "apple_app_store_version" "test" {

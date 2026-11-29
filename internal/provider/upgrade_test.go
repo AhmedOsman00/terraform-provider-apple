@@ -225,6 +225,12 @@ func upgradeCases() map[string]upgradeCase {
 			config:       static(testAccAppStoreReviewDetailConfig(testAccVersionString(), "Terraform upgrade notes "+acctest.RandString(6))),
 			checkDestroy: testAccCheckAppStoreVersionDestroy,
 		},
+		"phasedRelease": {
+			since:        "0.12.0",
+			preCheck:     testAccPreCheckSubscription,
+			config:       static(testAccPhasedReleaseConfig(testAccVersionString())),
+			checkDestroy: testAccCheckAppStoreVersionDestroy,
+		},
 		"appScreenshotSet": {
 			preCheck: testAccPreCheckSubscription,
 			config: func(t *testing.T) string {
