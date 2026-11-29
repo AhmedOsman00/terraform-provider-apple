@@ -16,8 +16,11 @@ permissions:
 jobs:
   goreleaser:
     runs-on: ubuntu-latest
-    # The environment holds the release secrets and admits only release
-    # tags (v* and cli-v*), so a workflow run from any other ref cannot sign.
+    # The environment admits only release tags (v* and cli-v*). The signing
+    # secrets stay repository secrets: the GPG key's passphrase exists only
+    # in PASSPHRASE, which cannot be read back to copy into the environment,
+    # so moving them needs a new signing key. Never delete or overwrite
+    # GPG_PRIVATE_KEY or PASSPHRASE.
     environment: release
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
