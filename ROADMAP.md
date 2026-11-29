@@ -220,7 +220,7 @@ invitations; `app` = listing.
       `groupPurchaseInvitationMode`, `downloadable`, `multiSeatStatus`,
       `marketSettings`, `isLockedForEditing`. The spec cannot show rules Apple
       applies by state, such as a field frozen after approval.
-- [ ] **Compatibility policy** (`COMPATIBILITY.md`), covering the provider
+- [x] **Compatibility policy** (`COMPATIBILITY.md`), covering the provider
       schema and import IDs, the CLI's flags, `APPLE_*` variables, exit codes and
       `--json` shapes, and the export's version-pin contract. State how long a
       deprecation lasts and how it is announced.
