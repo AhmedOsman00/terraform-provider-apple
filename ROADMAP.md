@@ -210,10 +210,16 @@ invitations; `app` = listing.
       purpose: `apple_app_availability`'s `territory` and the three meanings
       of `bundle_id`, both following Apple's names, with descriptions that now
       say which is meant.
-- [ ] Check every `RequiresReplace` against Apple's update requests in the
-      OpenAPI spec. The audit compared them with the descriptions and
-      `CLAUDE.md` only. Anything
-      renamed has to happen before 1.0.
+- [x] Check every `RequiresReplace` against Apple's update requests in the
+      OpenAPI spec (4.6.1, 2026-11-29). All 92 replacing attributes are absent
+      from their update request, or the resource has none, except
+      `apple_bundle_id_capability.capability_type`, kept because Apple composes
+      the capability's ID from its type. Every in-place attribute is a member of
+      its update request and is sent, `false` and `0` included. Nothing to
+      rename. Unmodelled update members, all additive: `gracRatingClassificationNumber`,
+      `groupPurchaseInvitationMode`, `downloadable`, `multiSeatStatus`,
+      `marketSettings`, `isLockedForEditing`. The spec cannot show rules Apple
+      applies by state, such as a field frozen after approval.
 - [ ] **Compatibility policy** (`COMPATIBILITY.md`), covering the provider
       schema and import IDs, the CLI's flags, `APPLE_*` variables, exit codes and
       `--json` shapes, and the export's version-pin contract. State how long a
