@@ -166,7 +166,11 @@ invitations; `app` = listing.
       `apple_subscription_price`, `apple_subscription_introductory_offer(_schedule)`,
       `apple_ci_workflow` and its four data sources, `apple screenshots capture`,
       `apple terraform export` (`TestAccExport_firstPlanChangesNothing`).
-- [ ] Every new resource from section 6 before it ships.
+- [ ] Every new resource from section 6 before it ships. Promotional offers
+      ran live on 2026-11-29; phased release
+      (`TestAccPhasedReleaseResource_basic`) and the introductory offers
+      listing (`TestAccSubscriptionIntroductoryOffersDataSource_basic`) have no
+      recorded live run.
 - [ ] Settle the one remaining code-level unknown: whether Apple ever answers
       "last localization" 409 when deleting a subscription group localization.
 - [ ] Give `acceptance.yml` the `APPLE_TEST_APP_ID` secret and run it per release.
@@ -244,9 +248,11 @@ invitations; `app` = listing.
 
 ## 6. Features that make it complete
 
-For 1.0, subscription offers (each a resource plus a listing data source, with
-an exporter or a recorded reason to leave it out, an `introducedIn` entry and
-an example):
+Every 1.0 item here shipped in a 0.x release (the last in 0.13.0). Each new
+resource came with a listing data source, an exporter or a recorded reason to
+leave it out, an `introducedIn` entry and an example.
+
+For 1.0, subscription offers:
 
 - [x] **Promotional offers** (`apple_subscription_promotional_offer(s)`): the
       discounts an app presents to existing and lapsed subscribers, requested by
@@ -266,15 +272,6 @@ an example):
   - [x] A live run of a paid offer: `TestAccSubscriptionPromotionalOfferResource_paid`
         (2026-11-29, passed), a `PAY_AS_YOU_GO` offer in USA and GBR whose
         prices then change in place.
-- [ ] **Win-back offers** (`apple_subscription_win_back_offer(s)`): eligibility
-      (paid tenure, months since lapsing, wait between redemptions), dates,
-      priority and promotion change in place; prices, mode, duration and
-      identifiers replace, with a new offer ID, since Apple treats one as used
-      once it has been. Apple creates them only for an approved subscription, so
-      the live test needs one.
-- [ ] **Offer codes** (`apple_subscription_offer_code`, `_custom_code`,
-      `_one_time_use_code`, and data sources for the codes and the one-time-use
-      code values).
 - [x] An `apple_subscription_introductory_offers` listing data source, the one
       piece of introductory offer coverage still missing. An implementation
       already exists under MPL-2.0 and can be ported rather than written: a
@@ -298,13 +295,28 @@ Also for 1.0:
       `apple_in_app_purchase_price_point_equalizations`. Both price schedules
       already equalize their base territory, so these report what that charges
       and give the IDs to pin as manual prices.
-- [ ] Export compliance in the CLI: `build verify` checks
-      `ITSAppUsesNonExemptEncryption`, or a command sets
-      `usesNonExemptEncryption` on a build. Today it is a manual step that parks
-      the version in `WAITING_FOR_EXPORT_COMPLIANCE`.
 
-After 1.0 (additive, so they don't block it): custom product pages, in-app
-events, app preview videos, sandbox testers, Game Center, App Clips.
+After 1.0 (additive, so they don't block it). Win-back offers, offer codes and
+export compliance were 1.0 items until 2026-11-29, when the next release was
+set to be 1.0: shipping them first would have meant another 0.x release, and
+shipping them in 1.0 would have put untried code under the compatibility
+promise.
+
+- **Win-back offers** (`apple_subscription_win_back_offer(s)`): eligibility
+  (paid tenure, months since lapsing, wait between redemptions), dates,
+  priority and promotion change in place; prices, mode, duration and
+  identifiers replace, with a new offer ID, since Apple treats one as used
+  once it has been. Apple creates them only for an approved subscription, so
+  the live test needs one.
+- **Offer codes** (`apple_subscription_offer_code`, `_custom_code`,
+  `_one_time_use_code`, and data sources for the codes and the one-time-use
+  code values).
+- Export compliance in the CLI: `build verify` checks
+  `ITSAppUsesNonExemptEncryption`, or a command sets
+  `usesNonExemptEncryption` on a build. Today it is a manual step that parks
+  the version in `WAITING_FOR_EXPORT_COMPLIANCE`.
+- Custom product pages, in-app events, app preview videos, sandbox testers,
+  Game Center, App Clips.
 
 ## 7. Redesign the documentation
 
@@ -347,7 +359,9 @@ Plan:
 
 ## 8. Release 1.0
 
-- [ ] Sections 1–5 done. Section 6's 1.0 items shipped in a 0.x release first.
+- [ ] Sections 1–5 done.
+- [x] Section 6's 1.0 items shipped in a 0.x release first (0.13.0,
+      2026-11-29). The next release is 1.0.
 - [ ] One release candidate used by fenn-money for a full release cycle (TestFlight
       → submit → live) with no manual fixes.
 - [ ] Release provider 1.0.0 and CLI 1.0.0 together, with `MinProviderVersion`
