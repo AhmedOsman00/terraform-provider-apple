@@ -128,11 +128,11 @@ func TestAccMerchantIDResource_validation(t *testing.T) {
 			},
 			{
 				Config:      testAccMerchantIDResourceConfig("merchant.com.test.terraform", ""),
-				ExpectError: regexp.MustCompile(`string length must be between 1 and 64`),
+				ExpectError: regexp.MustCompile(`character count must be between 1 and 64`),
 			},
 			{
 				Config:      testAccMerchantIDResourceConfig("merchant.com.test.terraform", strings.Repeat("x", 65)),
-				ExpectError: regexp.MustCompile(`string length must be between 1 and 64`),
+				ExpectError: regexp.MustCompile(`character count must be between 1 and 64`),
 			},
 		},
 	})
