@@ -42,6 +42,8 @@ type Source interface {
 	GetSubscriptionAvailability(subscriptionID string) (*models.SubscriptionAvailability, error)
 	GetSubscriptionAvailableTerritories(availabilityID string) ([]models.Territory, error)
 	GetSubscriptionIntroductoryOffers(subscriptionID string, territories []string) ([]models.SubscriptionIntroductoryOffer, error)
+	GetSubscriptionPromotionalOffers(subscriptionID string, territories []string) ([]models.SubscriptionPromotionalOffer, error)
+	GetSubscriptionPromotionalOfferPrices(offerID string) ([]models.SubscriptionPromotionalOfferPrice, error)
 	GetInAppPurchases(appID string) ([]models.InAppPurchase, error)
 	GetInAppPurchaseVersions(purchaseID string) ([]models.InAppPurchaseVersion, error)
 	GetInAppPurchaseLocalizations(versionID string) ([]models.InAppPurchaseLocalization, error)

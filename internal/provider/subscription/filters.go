@@ -973,3 +973,150 @@ func stringOf(s *string) string {
 	}
 	return *s
 }
+
+// PromotionalOfferFilters represents the in-memory filtering applied to
+// promotional offers after Apple has narrowed them by territory.
+type PromotionalOfferFilters struct {
+	NamePattern string
+	OfferCode   string
+	OfferMode   string
+}
+
+// FilterPromotionalOffers applies filters to a list of promotional offers.
+// name_pattern is a regular expression, matched as a substring unless
+// anchored; offer_code and offer_mode match exactly.
+func FilterPromotionalOffers(offers []models.SubscriptionPromotionalOffer, filters PromotionalOfferFilters) ([]models.SubscriptionPromotionalOffer, error) {
+	var namePattern *regexp.Regexp
+	if filters.NamePattern != "" {
+		compiled, err := regexp.Compile(filters.NamePattern)
+		if err != nil {
+			return nil, fmt.Errorf("invalid name_pattern %q: %w", filters.NamePattern, err)
+		}
+		namePattern = compiled
+	}
+
+	filtered := make([]models.SubscriptionPromotionalOffer, 0, len(offers))
+	for _, offer := range offers {
+		attributes := offer.Attributes
+		if namePattern != nil && !namePattern.MatchString(stringOf(attributes.Name)) {
+			continue
+		}
+		if filters.OfferCode != "" && stringOf(attributes.OfferCode) != filters.OfferCode {
+			continue
+		}
+		if filters.OfferMode != "" && (attributes.OfferMode == nil || string(*attributes.OfferMode) != filters.OfferMode) {
+			continue
+		}
+		filtered = append(filtered, offer)
+	}
+
+	return filtered, nil
+}
+
+// SortPromotionalOffers sorts offers in place, by name unless told otherwise.
+// Ties fall back to the offer code, which Apple keeps unique per subscription,
+// then the ID, so the order never depends on Apple's listing order.
+func SortPromotionalOffers(offers []models.SubscriptionPromotionalOffer, sortBy, sortOrder string) {
+	ascending := sortOrder != "desc"
+	key := func(offer models.SubscriptionPromotionalOffer) string {
+		switch sortBy {
+		case "offer_code":
+			return stringOf(offer.Attributes.OfferCode)
+		case "offer_mode":
+			if offer.Attributes.OfferMode == nil {
+				return ""
+			}
+			return string(*offer.Attributes.OfferMode)
+		default:
+			return strings.ToLower(stringOf(offer.Attributes.Name))
+		}
+	}
+	tiebreak := func(offer models.SubscriptionPromotionalOffer) string {
+		return stringOf(offer.Attributes.OfferCode) + "\x00" + offer.ID
+	}
+
+	sort.SliceStable(offers, func(i, j int) bool {
+		ki, kj := key(offers[i]), key(offers[j])
+		if ki == kj {
+			ki, kj = tiebreak(offers[i]), tiebreak(offers[j])
+		}
+		if ascending {
+			return ki < kj
+		}
+		return ki > kj
+	})
+}
+
+// promotionalOfferPriceTerritory reads a price's territory, or "".
+func promotionalOfferPriceTerritory(price models.SubscriptionPromotionalOfferPrice) string {
+	if price.Relationships == nil || price.Relationships.Territory == nil {
+		return ""
+	}
+	return price.Relationships.Territory.Data.ID
+}
+
+// promotionalOfferPricePoint reads a price's price point, or "" for a free offer.
+func promotionalOfferPricePoint(price models.SubscriptionPromotionalOfferPrice) string {
+	if price.Relationships == nil || price.Relationships.SubscriptionPricePoint == nil {
+		return ""
+	}
+	return price.Relationships.SubscriptionPricePoint.Data.ID
+}
+
+// promotionalOfferPricesFromAPI converts Apple's prices into the values state
+// records, ordered by territory so a listing is stable. A free offer's price
+// has no price point, which is recorded as null, matching a configuration that
+// leaves it unset.
+func promotionalOfferPricesFromAPI(prices []models.SubscriptionPromotionalOfferPrice) []promotionalOfferPriceValues {
+	values := make([]promotionalOfferPriceValues, 0, len(prices))
+	for _, price := range prices {
+		value := promotionalOfferPriceValues{
+			TerritoryID:  types.StringNull(),
+			PricePointID: types.StringNull(),
+		}
+		if territory := promotionalOfferPriceTerritory(price); territory != "" {
+			value.TerritoryID = types.StringValue(territory)
+		}
+		if point := promotionalOfferPricePoint(price); point != "" {
+			value.PricePointID = types.StringValue(point)
+		}
+		values = append(values, value)
+	}
+
+	sort.SliceStable(values, func(i, j int) bool {
+		if values[i].TerritoryID.ValueString() != values[j].TerritoryID.ValueString() {
+			return values[i].TerritoryID.ValueString() < values[j].TerritoryID.ValueString()
+		}
+		return values[i].PricePointID.ValueString() < values[j].PricePointID.ValueString()
+	})
+	return values
+}
+
+// promotionalOfferPriceInputs converts planned prices for a write.
+func promotionalOfferPriceInputs(prices []promotionalOfferPriceValues) []apple.SubscriptionPromotionalOfferPriceInput {
+	inputs := make([]apple.SubscriptionPromotionalOfferPriceInput, 0, len(prices))
+	for _, price := range prices {
+		inputs = append(inputs, apple.SubscriptionPromotionalOfferPriceInput{
+			TerritoryID:  price.TerritoryID.ValueString(),
+			PricePointID: price.PricePointID.ValueString(),
+		})
+	}
+	return inputs
+}
+
+// isPromotionalOfferImportComposite reports whether an import ID is the
+// "<subscription_id>/<offer_code>" form rather than Apple's offer ID. A
+// subscription ID is all digits; an offer ID is not known to be, and may
+// contain a slash of its own, so the split is made only on a numeric prefix.
+func isPromotionalOfferImportComposite(id string) (subscriptionID, offerCode string, ok bool) {
+	subscriptionID, offerCode, found := strings.Cut(id, "/")
+	if !found || subscriptionID == "" || offerCode == "" {
+		return "", "", false
+	}
+	for _, r := range subscriptionID {
+		if r < '0' || r > '9' {
+			return "", "", false
+		}
+	}
+	return subscriptionID, offerCode, true
+}

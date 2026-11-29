@@ -255,6 +255,15 @@ an example):
       replaces. Read prices from the offer's own collection, since the include is
       capped at 50 and an offer priced everywhere would be truncated. Import by
       `<subscription_id>/<offer_code>` as well as the offer ID.
+  - [x] Resource, listing data source, exporter (`introducedIn` 0.13.0),
+        examples, `httptest` CRUD tests and an upgrade case.
+  - [x] Run `TestAccSubscriptionPromotionalOfferResource_basic` against the live
+        API (2026-11-29, passed). It found two things: an offer code takes only
+        letters, digits, underscores and periods, and a price update must send
+        every price inline, since Apple refuses one named by ID. A free offer's
+        prices take a territory alone, and an offer needs an availability but
+        no subscription price.
+  - [ ] A live run of a paid (`PAY_AS_YOU_GO` / `PAY_UP_FRONT`) offer.
 - [ ] **Win-back offers** (`apple_subscription_win_back_offer(s)`): eligibility
       (paid tenure, months since lapsing, wait between redemptions), dates,
       priority and promotion change in place; prices, mode, duration and

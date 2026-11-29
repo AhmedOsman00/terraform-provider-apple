@@ -652,3 +652,101 @@ type SubscriptionIntroductoryOfferInlineCreate struct {
 	Attributes    SubscriptionIntroductoryOfferCreateAttributes    `json:"attributes"`
 	Relationships SubscriptionIntroductoryOfferCreateRelationships `json:"relationships"`
 }
+
+// SubscriptionPromotionalOffer is a discount an app presents to existing or
+// lapsed subscribers.
+//
+// Unlike an introductory offer it is one record across territories, named by an
+// offerCode the app requests it with, and its per-territory prices are a
+// collection of their own (SubscriptionPromotionalOfferPrice). Apple does
+// publish GET /v1/subscriptionPromotionalOffers/{id}.
+type SubscriptionPromotionalOffer struct {
+	Type          string                                     `json:"type"`
+	ID            string                                     `json:"id"`
+	Attributes    SubscriptionPromotionalOfferAttributes     `json:"attributes"`
+	Relationships *SubscriptionPromotionalOfferRelationships `json:"relationships,omitempty"`
+	Links         *ResourceLinks                             `json:"links,omitempty"`
+}
+
+type SubscriptionPromotionalOfferAttributes struct {
+	Name                       *string                    `json:"name,omitempty"`
+	OfferCode                  *string                    `json:"offerCode,omitempty"`
+	Duration                   *SubscriptionOfferDuration `json:"duration,omitempty"`
+	OfferMode                  *SubscriptionOfferMode     `json:"offerMode,omitempty"`
+	NumberOfPeriods            *int                       `json:"numberOfPeriods,omitempty"`
+	TargetSubscriptionPlanType *SubscriptionPlanType      `json:"targetSubscriptionPlanType,omitempty"`
+}
+
+// SubscriptionPromotionalOfferRelationships is populated only for the members
+// a request names in include. prices is deliberately not decoded: the include
+// is capped at 50 prices, so they are read from the offer's own collection.
+type SubscriptionPromotionalOfferRelationships struct {
+	Subscription *ResourceIdentifier `json:"subscription,omitempty"`
+}
+
+type SubscriptionPromotionalOfferCreateRequest struct {
+	Type          string                                          `json:"type"`
+	Attributes    SubscriptionPromotionalOfferCreateAttributes    `json:"attributes"`
+	Relationships SubscriptionPromotionalOfferCreateRelationships `json:"relationships"`
+}
+
+// SubscriptionPromotionalOfferCreateAttributes carries the five members Apple
+// requires, so it is never empty.
+type SubscriptionPromotionalOfferCreateAttributes struct {
+	Name                       string                    `json:"name"`
+	OfferCode                  string                    `json:"offerCode"`
+	Duration                   SubscriptionOfferDuration `json:"duration"`
+	OfferMode                  SubscriptionOfferMode     `json:"offerMode"`
+	NumberOfPeriods            int                       `json:"numberOfPeriods"`
+	TargetSubscriptionPlanType *SubscriptionPlanType     `json:"targetSubscriptionPlanType,omitempty"`
+}
+
+// SubscriptionPromotionalOfferCreateRelationships names the subscription and
+// the prices, both of which Apple requires. The prices travel inline in
+// "included" under placeholder IDs.
+type SubscriptionPromotionalOfferCreateRelationships struct {
+	Subscription ResourceIdentifier  `json:"subscription"`
+	Prices       ResourceIdentifiers `json:"prices"`
+}
+
+// SubscriptionPromotionalOfferWriteRequest is the envelope of both the create
+// and the update: each sends its prices in "included".
+type SubscriptionPromotionalOfferWriteRequest[T any] struct {
+	Data     T                                               `json:"data"`
+	Included []SubscriptionPromotionalOfferPriceInlineCreate `json:"included,omitempty"`
+}
+
+// SubscriptionPromotionalOfferUpdateRequest carries the prices alone: Apple's
+// update request has no attributes member, so nothing else changes in place.
+type SubscriptionPromotionalOfferUpdateRequest struct {
+	Type          string                                          `json:"type"`
+	ID            string                                          `json:"id"`
+	Relationships SubscriptionPromotionalOfferUpdateRelationships `json:"relationships"`
+}
+
+type SubscriptionPromotionalOfferUpdateRelationships struct {
+	Prices ResourceIdentifiers `json:"prices"`
+}
+
+// SubscriptionPromotionalOfferPrice is the offer's price in one territory. A
+// free offer's prices name a territory and no price point.
+type SubscriptionPromotionalOfferPrice struct {
+	Type          string                                          `json:"type"`
+	ID            string                                          `json:"id"`
+	Relationships *SubscriptionPromotionalOfferPriceRelationships `json:"relationships,omitempty"`
+}
+
+type SubscriptionPromotionalOfferPriceRelationships struct {
+	Territory              *ResourceIdentifier `json:"territory,omitempty"`
+	SubscriptionPricePoint *ResourceIdentifier `json:"subscriptionPricePoint,omitempty"`
+}
+
+// SubscriptionPromotionalOfferPriceInlineCreate is one price inside
+// "included". The pointers keep an unset member out of the body:
+// ResourceIdentifier marshals an unset value as {"type":"","id":""}, which
+// Apple rejects.
+type SubscriptionPromotionalOfferPriceInlineCreate struct {
+	Type          string                                         `json:"type"`
+	ID            string                                         `json:"id"`
+	Relationships SubscriptionPromotionalOfferPriceRelationships `json:"relationships"`
+}

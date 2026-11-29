@@ -145,7 +145,10 @@ func (e *exporter) exportSubscription(f *file, group address, subscription model
 
 	// Offers need the availability and nothing else: Apple refuses an offer on
 	// a subscription with none, but not one without a price.
-	return e.exportSubscriptionIntroductoryOffers(f, subscription, addr, availability)
+	if err := e.exportSubscriptionIntroductoryOffers(f, subscription, addr, availability); err != nil {
+		return err
+	}
+	return e.exportSubscriptionPromotionalOffers(f, subscription, addr, availability)
 }
 
 // exportSubscriptionPriceSchedule writes the subscription's prices, if it has any.
@@ -318,6 +321,82 @@ func (e *exporter) exportSubscriptionIntroductoryOffers(f *file, subscription mo
 
 	if availability != nil {
 		b.body.SetAttributeRaw("depends_on", tupleOfTraversals(availability.traversal()))
+	}
+	return nil
+}
+
+// exportSubscriptionPromotionalOffers mirrors apple_subscription_promotional_offer's
+// ImportState: one resource per offer, with Apple's values, its prices read
+// from the offer's own collection, and a free offer's price points left out
+// because the import records them null. The import ID is Apple's offer ID,
+// which needs nothing else to resolve; the "<subscription_id>/<offer_code>"
+// form relies on the subscription ID being numeric.
+func (e *exporter) exportSubscriptionPromotionalOffers(f *file, subscription models.Subscription, subscriptionAddr address, availability *address) error {
+	productID := subscription.Attributes.ProductID
+
+	offers, err := e.src.GetSubscriptionPromotionalOffers(subscription.ID, nil)
+	if err != nil {
+		return e.failed("the promotional offers of "+productID, err)
+	}
+	// Apple's order means nothing; the offer code is unique per subscription.
+	sort.SliceStable(offers, func(i, j int) bool {
+		return derefString(offers[i].Attributes.OfferCode) < derefString(offers[j].Attributes.OfferCode)
+	})
+
+	for _, offer := range offers {
+		attributes := offer.Attributes
+		code := derefString(attributes.OfferCode)
+
+		prices, err := e.src.GetSubscriptionPromotionalOfferPrices(offer.ID)
+		if err != nil {
+			if err := e.failed("the prices of promotional offer "+code+" of "+productID, err); err != nil {
+				return err
+			}
+			continue
+		}
+
+		objects := make([]map[string]cty.Value, 0, len(prices))
+		for _, price := range prices {
+			object := map[string]cty.Value{
+				"territory_id":   cty.NullVal(cty.String),
+				"price_point_id": cty.NullVal(cty.String),
+			}
+			if price.Relationships != nil {
+				if t := price.Relationships.Territory; t != nil && t.Data.ID != "" {
+					object["territory_id"] = cty.StringVal(t.Data.ID)
+				}
+				if p := price.Relationships.SubscriptionPricePoint; p != nil && p.Data.ID != "" {
+					object["price_point_id"] = cty.StringVal(p.Data.ID)
+				}
+			}
+			objects = append(objects, object)
+		}
+		sort.SliceStable(objects, func(i, j int) bool {
+			ti, tj := objects[i]["territory_id"], objects[j]["territory_id"]
+			return !ti.IsNull() && (tj.IsNull() || ti.AsString() < tj.AsString())
+		})
+
+		b, _ := e.resource(f, "apple_subscription_promotional_offer", offer.ID, offer.ID, productID, code)
+		b.set("subscription_id", ref(subscriptionAddr.traversal("id")))
+		b.optStr("name", attributes.Name)
+		b.str("offer_code", code)
+		if attributes.OfferMode != nil {
+			b.str("offer_mode", string(*attributes.OfferMode))
+		}
+		if attributes.Duration != nil {
+			b.str("duration", string(*attributes.Duration))
+		}
+		if attributes.NumberOfPeriods != nil {
+			periods := int64(*attributes.NumberOfPeriods)
+			b.optInt("number_of_periods", &periods)
+		}
+		if attributes.TargetSubscriptionPlanType != nil {
+			b.str("target_subscription_plan_type", string(*attributes.TargetSubscriptionPlanType))
+		}
+		b.objects("prices", objects)
+		if availability != nil {
+			b.body.SetAttributeRaw("depends_on", tupleOfTraversals(availability.traversal()))
+		}
 	}
 	return nil
 }
@@ -522,4 +601,12 @@ func (e *exporter) noteApprovedCopies(owner string, locales []string) {
 	}
 	e.note(Skipped, "", "%s: the approved localizations for %s were left out. Each has an edit beside it that Apple has not approved yet, and the edit is what was exported: it is the copy that can be changed, and it replaces the approved one once Apple approves it.",
 		owner, strings.Join(locales, ", "))
+}
+
+// derefString reads an optional string, treating a missing one as "".
+func derefString(s *string) string {
+	if s == nil {
+		return ""
+	}
+	return *s
 }

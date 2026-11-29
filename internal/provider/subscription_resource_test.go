@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"os"
 	"regexp"
+	"sort"
 	"strings"
 	"testing"
 
@@ -1252,6 +1253,192 @@ func testAccCheckImportedOfferCount(want int) resource.ImportStateCheckFunc {
 			return fmt.Errorf("imported schedule has %q offers, want %d", got, want)
 		}
 
+		return nil
+	}
+}
+
+// --- promotional offers ---
+
+// testAccPromotionalOfferCode returns a fresh offer code per run. Apple may
+// hold on to an offer code the way it holds on to a product ID, so a fixed one
+// risks passing once per account.
+func testAccPromotionalOfferCode() string {
+	return "tf_promo_" + strings.ToLower(acctest.RandString(8))
+}
+
+func TestAccSubscriptionPromotionalOfferResource_basic(t *testing.T) {
+	referenceName := "Terraform Promo " + acctest.RandString(6)
+	productID := testAccSubscriptionProductID()
+	name := testAccProductName("Pro Promo")
+	offerCode := testAccPromotionalOfferCode()
+	var offerID string
+	sameOffer := resource.TestCheckResourceAttrWith("apple_subscription_promotional_offer.test", "id", func(value string) error {
+		if value != offerID {
+			return fmt.Errorf("offer replaced: id %s, was %s", value, offerID)
+		}
+		return nil
+	})
+
+	resource.Test(t, resource.TestCase{
+		PreCheck:                 func() { testAccPreCheckSubscription(t) },
+		ProtoV6ProviderFactories: testAccProtoV6ProviderFactories,
+		CheckDestroy: testAccCheckDestroyAll(
+			testAccCheckSubscriptionDestroy,
+			testAccCheckSubscriptionGroupDestroy,
+		),
+		Steps: []resource.TestStep{
+			{
+				Config: testAccSubscriptionPromotionalOfferConfig(referenceName, productID, name, offerCode, []string{"USA"}),
+				Check: resource.ComposeAggregateTestCheckFunc(
+					resource.TestCheckResourceAttr("apple_subscription_promotional_offer.test", "offer_code", offerCode),
+					resource.TestCheckResourceAttr("apple_subscription_promotional_offer.test", "prices.#", "1"),
+					testAccCheckPromotionalOfferTerritories("apple_subscription_promotional_offer.test", "USA"),
+					resource.TestCheckResourceAttrWith("apple_subscription_promotional_offer.test", "id", func(value string) error {
+						offerID = value
+						return nil
+					}),
+				),
+			},
+			{
+				ResourceName:      "apple_subscription_promotional_offer.test",
+				ImportState:       true,
+				ImportStateVerify: true,
+			},
+			{
+				ResourceName:      "apple_subscription_promotional_offer.test",
+				ImportState:       true,
+				ImportStateIdFunc: testAccPromotionalOfferCodeImportID("apple_subscription_promotional_offer.test"),
+				ImportStateVerify: true,
+			},
+			// prices is the one member of Apple's update request, so adding a
+			// territory must keep the offer rather than replace it. The listing
+			// reads the same offer back through the subscription.
+			{
+				Config: testAccSubscriptionPromotionalOfferConfig(referenceName, productID, name, offerCode, []string{"USA", "GBR"}) + `
+data "apple_subscription_promotional_offers" "test" {
+  subscription_id = apple_subscription.test.id
+  offer_code      = apple_subscription_promotional_offer.test.offer_code
+}
+`,
+				Check: resource.ComposeAggregateTestCheckFunc(
+					resource.TestCheckResourceAttr("apple_subscription_promotional_offer.test", "prices.#", "2"),
+					sameOffer,
+					testAccCheckPromotionalOfferTerritories("apple_subscription_promotional_offer.test", "GBR", "USA"),
+					resource.TestCheckResourceAttr("data.apple_subscription_promotional_offers.test", "promotional_offers.#", "1"),
+					resource.TestCheckResourceAttrPair(
+						"data.apple_subscription_promotional_offers.test", "promotional_offers.0.id",
+						"apple_subscription_promotional_offer.test", "id"),
+					resource.TestCheckResourceAttr("data.apple_subscription_promotional_offers.test", "promotional_offers.0.prices.#", "2"),
+				),
+			},
+		},
+	})
+}
+
+// TestAccSubscriptionPromotionalOfferResource_freeTrialRejectsPricePoint is a
+// plan-time refusal, so it writes nothing.
+func TestAccSubscriptionPromotionalOfferResource_freeTrialRejectsPricePoint(t *testing.T) {
+	resource.Test(t, resource.TestCase{
+		PreCheck:                 func() { testAccPreCheck(t) },
+		ProtoV6ProviderFactories: testAccProtoV6ProviderFactories,
+		Steps: []resource.TestStep{
+			{
+				Config: testAccProviderConfig + `
+resource "apple_subscription_promotional_offer" "test" {
+  subscription_id   = "6740021496"
+  name              = "Win back"
+  offer_code        = "win_back"
+  offer_mode        = "FREE_TRIAL"
+  duration          = "ONE_MONTH"
+  number_of_periods = 1
+  prices = [
+    { territory_id = "USA", price_point_id = "eyJzIjoiNjc0MDAyMTQ5NiJ9" },
+  ]
+}
+`,
+				PlanOnly:    true,
+				ExpectError: regexp.MustCompile("Price Point Does Not Fit The Offer Mode"),
+			},
+		},
+	})
+}
+
+// testAccSubscriptionPromotionalOfferConfig gives a subscription available in
+// USA and GBR a free month as a promotional offer in the given territories.
+func testAccSubscriptionPromotionalOfferConfig(referenceName, productID, name, offerCode string, territories []string) string {
+	prices := ""
+	for _, territory := range territories {
+		prices += fmt.Sprintf("    { territory_id = %q },\n", territory)
+	}
+
+	return testAccSubscriptionConfig(referenceName, productID, name, "ONE_MONTH") + fmt.Sprintf(`
+resource "apple_subscription_localization" "test" {
+  subscription_id = apple_subscription.test.id
+  locale          = "en-US"
+  name            = %[1]q
+  description     = "Everything in Pro, billed monthly."
+}
+
+resource "apple_subscription_availability" "test" {
+  subscription_id       = apple_subscription.test.id
+  available_territories = ["USA", "GBR"]
+}
+
+resource "apple_subscription_promotional_offer" "test" {
+  subscription_id   = apple_subscription.test.id
+  name              = "Win back"
+  offer_code        = %[2]q
+  offer_mode        = "FREE_TRIAL"
+  duration          = "ONE_MONTH"
+  number_of_periods = 1
+  prices = [
+%[3]s  ]
+
+  depends_on = [apple_subscription_availability.test]
+}
+`, name, offerCode, prices)
+}
+
+func testAccPromotionalOfferCodeImportID(resourceName string) resource.ImportStateIdFunc {
+	return func(s *terraform.State) (string, error) {
+		rs, err := testAccStateResource(s, resourceName)
+		if err != nil {
+			return "", err
+		}
+		return fmt.Sprintf("%s/%s", rs.Attributes["subscription_id"], rs.Attributes["offer_code"]), nil
+	}
+}
+
+// testAccCheckPromotionalOfferTerritories asks Apple which territories the
+// offer is priced in, so an update that left a price behind or dropped one is
+// caught even when state agrees with the plan.
+func testAccCheckPromotionalOfferTerritories(resourceName string, want ...string) resource.TestCheckFunc {
+	return func(s *terraform.State) error {
+		rs, err := testAccStateResource(s, resourceName)
+		if err != nil {
+			return err
+		}
+
+		client, err := testAccAPIClient()
+		if err != nil {
+			return fmt.Errorf("could not build API client: %w", err)
+		}
+
+		prices, err := client.GetSubscriptionPromotionalOfferPrices(rs.ID)
+		if err != nil {
+			return fmt.Errorf("reading the prices of promotional offer %s: %w", rs.ID, err)
+		}
+
+		var got []string
+		for _, price := range prices {
+			if price.Relationships != nil && price.Relationships.Territory != nil {
+				got = append(got, price.Relationships.Territory.Data.ID)
+			}
+		}
+		sort.Strings(got)
+		if strings.Join(got, ",") != strings.Join(want, ",") {
+			return fmt.Errorf("promotional offer %s is priced in %v at Apple, want %v", rs.ID, got, want)
+		}
 		return nil
 	}
 }

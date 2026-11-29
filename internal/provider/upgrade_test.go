@@ -291,6 +291,14 @@ func upgradeCases() map[string]upgradeCase {
 				"Terraform Upgrade "+acctest.RandString(6), testAccSubscriptionProductID(), testAccProductName("Pro Intro Schedule"), false)),
 			checkDestroy: testAccUpgradeSubscriptionDestroy(),
 		},
+		"subscriptionPromotionalOffer": {
+			since:    "0.13.0",
+			preCheck: testAccPreCheckSubscription,
+			config: static(testAccSubscriptionPromotionalOfferConfig(
+				"Terraform Upgrade "+acctest.RandString(6), testAccSubscriptionProductID(), testAccProductName("Pro Promo"),
+				testAccPromotionalOfferCode(), []string{"USA"})),
+			checkDestroy: testAccUpgradeSubscriptionDestroy(),
+		},
 		"subscriptionReviewScreenshot": {
 			preCheck: testAccPreCheckSubscription,
 			config: func(t *testing.T) string {

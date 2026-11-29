@@ -1,3 +1,21 @@
+## 0.13.0 (Unreleased)
+
+FEATURES:
+
+* **New resource: `apple_subscription_promotional_offer`.** A discount an app
+  presents to existing or lapsed subscribers, requested by `offer_code`. One
+  offer covers every territory in `prices`, each with its own price point, or
+  none for a free offer. `offer_code` takes letters, digits, underscores and
+  periods, which Apple enforces and the plan now checks. `prices` changes in
+  place; every other attribute forces replacement, because Apple's update
+  request carries only the prices. Prices are read from the offer's own collection, so an offer sold
+  in every storefront is not cut off at 50. Import by the offer ID or by
+  `<subscription_id>/<offer_code>`.
+* **New data source: `apple_subscription_promotional_offers`.** Lists a
+  subscription's promotional offers with their prices. `territories` is sent to
+  Apple as a filter, `name_pattern`, `offer_code` and `offer_mode` are applied
+  in memory, and the usual `limit`, `sort_by` and `sort_order` apply.
+
 ## 0.12.0 (November 29, 2026)
 
 FEATURES:

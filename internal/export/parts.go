@@ -69,7 +69,7 @@ var Parts = []PartInfo{
 		"apple_subscription_group", "apple_subscription_group_localization",
 		"apple_subscription", "apple_subscription_localization",
 		"apple_subscription_availability", "apple_subscription_price_schedule",
-		"apple_subscription_introductory_offer_schedule",
+		"apple_subscription_introductory_offer_schedule", "apple_subscription_promotional_offer",
 		"apple_in_app_purchase", "apple_in_app_purchase_localization",
 		"apple_in_app_purchase_price_schedule", "apple_in_app_purchase_availability",
 	}},
