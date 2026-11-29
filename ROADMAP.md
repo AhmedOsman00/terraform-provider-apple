@@ -166,11 +166,25 @@ invitations; `app` = listing.
       `apple_subscription_price`, `apple_subscription_introductory_offer(_schedule)`,
       `apple_ci_workflow` and its four data sources, `apple screenshots capture`,
       `apple terraform export` (`TestAccExport_firstPlanChangesNothing`).
+  - [x] 2026-11-29, provider 0.13.0, on the test app: every Bundle ID, Merchant
+        ID and Pass Type ID test, `TestAccSubscriptionResource_completesMetadata`
+        (the single price), every introductory offer test including the listing,
+        the subscription group localization tests, `TestAccCiDataSources` and
+        `TestAccExport_firstPlanChangesNothing`: 43 passed. The one failure,
+        `TestAccMerchantIDResource_validation`, was the test expecting the old
+        byte-count message after the switch to character counts; fixed and
+        passing.
+  - [ ] `TestAccPhasedReleaseResource_basic`: blocked on the same test app the
+        App Store version upgrade cases need. The current one holds an
+        unreleased 1.0, so Apple refuses a second version.
+  - [ ] Needs variables the Keychain does not hold: `apple_ci_workflow`
+        (`APPLE_TEST_CI_*`), `apple_beta_group_build` and
+        `apple_beta_build_localization` (`APPLE_TEST_BUILD_*`).
+  - [ ] `apple screenshots capture`, which needs a simulator rather than the
+        acceptance suite.
 - [ ] Every new resource from section 6 before it ships. Promotional offers
-      ran live on 2026-11-29; phased release
-      (`TestAccPhasedReleaseResource_basic`) and the introductory offers
-      listing (`TestAccSubscriptionIntroductoryOffersDataSource_basic`) have no
-      recorded live run.
+      and the introductory offers listing ran live on 2026-11-29; phased release
+      waits on a test app that has shipped a release.
 - [ ] Settle the one remaining code-level unknown: whether Apple ever answers
       "last localization" 409 when deleting a subscription group localization.
 - [ ] Give `acceptance.yml` the `APPLE_TEST_APP_ID` secret and run it per release.
