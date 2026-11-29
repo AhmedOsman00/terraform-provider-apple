@@ -8,7 +8,7 @@ terraform init
 terraform plan
 ```
 
-The plan should report **29 to import, 0 to add, 0 to change, 0 to destroy**. Anything else is something the export got wrong. Do not apply a plan that destroys or replaces anything; fix the configuration first. Once applied, the `import` blocks can be deleted.
+The plan should report **30 to import, 0 to add, 0 to change, 0 to destroy**. Anything else is something the export got wrong. Do not apply a plan that destroys or replaces anything; fix the configuration first. Once applied, the `import` blocks can be deleted.
 
 ## Imported
 
@@ -23,6 +23,7 @@ The plan should report **29 to import, 0 to add, 0 to change, 0 to destroy**. An
 | `apple_app_store_review_detail` | 1 |
 | `apple_app_store_version` | 2 |
 | `apple_app_store_version_localization` | 1 |
+| `apple_app_store_version_phased_release` | 1 |
 | `apple_beta_app_localization` | 1 |
 | `apple_beta_app_review_detail` | 1 |
 | `apple_beta_group` | 2 |

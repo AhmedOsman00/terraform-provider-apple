@@ -184,6 +184,12 @@ resource "apple_app_store_review_detail" "this" {
   notes = var.review.notes
 }
 
+resource "apple_app_store_version_phased_release" "this" {
+  count = var.phased_release ? 1 : 0
+
+  app_store_version_id = apple_app_store_version.this.id
+}
+
 # --- Pricing and availability --------------------------------------------------
 
 # A price is never a number: it references one of Apple's price points. A free

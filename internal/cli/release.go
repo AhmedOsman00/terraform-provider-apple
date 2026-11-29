@@ -23,9 +23,9 @@ const maxWhatsNew = 4000
 func newReleaseCommand(a *app) *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "release",
-		Short: "Check an App Store release before it starts, and submit it for review",
+		Short: "Check an App Store release before it starts, submit it for review, and manage its phased release",
 	}
-	cmd.AddCommand(newReleasePreflightCommand(a), newReleaseSubmitCommand(a))
+	cmd.AddCommand(newReleasePreflightCommand(a), newReleaseSubmitCommand(a), newReleasePhasedCommand(a))
 	return cmd
 }
 

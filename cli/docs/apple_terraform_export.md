@@ -43,7 +43,8 @@ Parts (--only):
                  apple_app_settings, apple_app_info, apple_app_info_localization,
                  apple_app_age_rating_declaration, apple_app_store_version,
                  apple_app_store_version_localization, apple_app_store_review_detail,
-                 apple_app_price_schedule, apple_app_availability
+                 apple_app_store_version_phased_release, apple_app_price_schedule,
+                 apple_app_availability
   products       under --app: the named apps' own
                  apple_subscription_group, apple_subscription_group_localization,
                  apple_subscription, apple_subscription_localization,

@@ -1,3 +1,14 @@
+## 0.5.0 (Unreleased)
+
+FEATURES:
+
+* **`apple release phased status|pause|resume|complete VERSION`.** Shows a
+  version's phased release, or pauses, resumes or finishes it early. Asking
+  for the state the rollout is already in changes nothing and exits 0.
+* **`apple terraform export` writes `apple_app_store_version_phased_release`**
+  for a version that has one, and so pins provider `>= 0.12.0`. Release this
+  CLI only after provider 0.12.0.
+
 ## 0.4.1 (November 27, 2026)
 
 BUG FIXES:

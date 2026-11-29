@@ -24,16 +24,17 @@ func TestResourceSchemas(t *testing.T) {
 	t.Parallel()
 
 	resources := map[string]func() resource.Resource{
-		"apple_app_settings":                   NewAppSettingsResource,
-		"apple_app_info":                       NewAppInfoResource,
-		"apple_app_info_localization":          NewAppInfoLocalizationResource,
-		"apple_app_age_rating_declaration":     NewAgeRatingDeclarationResource,
-		"apple_app_store_version":              NewAppStoreVersionResource,
-		"apple_app_store_version_localization": NewAppStoreVersionLocalizationResource,
-		"apple_app_store_review_detail":        NewAppStoreReviewDetailResource,
-		"apple_app_price_schedule":             NewAppPriceScheduleResource,
-		"apple_app_availability":               NewAppAvailabilityResource,
-		"apple_app_screenshot_set":             NewAppScreenshotSetResource,
+		"apple_app_settings":                     NewAppSettingsResource,
+		"apple_app_info":                         NewAppInfoResource,
+		"apple_app_info_localization":            NewAppInfoLocalizationResource,
+		"apple_app_age_rating_declaration":       NewAgeRatingDeclarationResource,
+		"apple_app_store_version":                NewAppStoreVersionResource,
+		"apple_app_store_version_localization":   NewAppStoreVersionLocalizationResource,
+		"apple_app_store_review_detail":          NewAppStoreReviewDetailResource,
+		"apple_app_store_version_phased_release": NewPhasedReleaseResource,
+		"apple_app_price_schedule":               NewAppPriceScheduleResource,
+		"apple_app_availability":                 NewAppAvailabilityResource,
+		"apple_app_screenshot_set":               NewAppScreenshotSetResource,
 	}
 
 	for name, newResource := range resources {
@@ -104,6 +105,7 @@ func TestResourceTypeNames(t *testing.T) {
 		{"apple_app_store_version", NewAppStoreVersionResource},
 		{"apple_app_store_version_localization", NewAppStoreVersionLocalizationResource},
 		{"apple_app_store_review_detail", NewAppStoreReviewDetailResource},
+		{"apple_app_store_version_phased_release", NewPhasedReleaseResource},
 		{"apple_app_price_schedule", NewAppPriceScheduleResource},
 		{"apple_app_availability", NewAppAvailabilityResource},
 		{"apple_app_screenshot_set", NewAppScreenshotSetResource},

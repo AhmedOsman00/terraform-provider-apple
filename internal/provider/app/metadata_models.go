@@ -134,6 +134,17 @@ type appStoreReviewDetailModel struct {
 	Notes               types.String `tfsdk:"notes"`
 }
 
+// phasedReleaseModel maps a version's phased release. Everything but the
+// version is Apple's: the state moves on its own once the version is live.
+type phasedReleaseModel struct {
+	ID                 types.String `tfsdk:"id"`
+	AppStoreVersionID  types.String `tfsdk:"app_store_version_id"`
+	State              types.String `tfsdk:"state"`
+	StartDate          types.String `tfsdk:"start_date"`
+	CurrentDayNumber   types.Int64  `tfsdk:"current_day_number"`
+	TotalPauseDuration types.Int64  `tfsdk:"total_pause_duration"`
+}
+
 // ageRatingDeclarationModel maps the answered content questionnaire.
 //
 // The members are grouped the way Apple groups the questions: how often a kind
@@ -684,4 +695,11 @@ func categoryLinkage(v types.String) *models.NullableResourceIdentifier {
 	return &models.NullableResourceIdentifier{
 		Data: &models.ResourceData{Type: "appCategories", ID: v.ValueString()},
 	}
+}
+
+func intOrNull(i *int) types.Int64 {
+	if i == nil {
+		return types.Int64Null()
+	}
+	return types.Int64Value(int64(*i))
 }

@@ -13,6 +13,7 @@ build_number = "42"
 
 # false holds an approved version until it is released by hand.
 automatic_release = false
+phased_release    = true
 
 primary_locale             = "en-US"
 content_rights_declaration = "DOES_NOT_USE_THIRD_PARTY_CONTENT"

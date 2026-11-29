@@ -71,6 +71,8 @@ var introducedIn = map[string]string{
 	// 0.9.0 added shared_location and dating_and_relationships, which the
 	// exporter writes whenever Apple holds an answer for them.
 	"apple_app_age_rating_declaration": "0.9.0",
+
+	"apple_app_store_version_phased_release": "0.12.0",
 }
 
 // TestMinProviderVersion fails when an exporter names a resource that

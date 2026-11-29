@@ -386,16 +386,40 @@ func (e *exporter) exportVersion(f *file, app models.App, version models.AppStor
 	}
 
 	detail, err := e.src.GetAppStoreReviewDetail(version.ID)
+	switch {
+	case err == nil:
+		r, raddr := e.resource(f, "apple_app_store_review_detail", detail.ID, version.ID, bundle, platform)
+		r.set("app_store_version_id", ref(addr.traversal("id")))
+		e.reviewContact(r, raddr, reviewDetail(detail.Attributes), "app_review_"+slug(bundle)+"_"+slug(platform)+"_demo_password")
+	case !isNotFound(err):
+		if err := e.failed(fmt.Sprintf("the App Review information of %s %s", bundle, attributes.VersionString), err); err != nil {
+			return err
+		}
+	}
+
+	return e.exportPhasedRelease(f, version, addr, bundle)
+}
+
+// exportPhasedRelease writes the version's phased release, when it has one.
+// Everything but the version is computed, so the block is the reference
+// alone, as the import records it. Apple moves the state on by itself, which
+// is never a diff.
+func (e *exporter) exportPhasedRelease(f *file, version models.AppStoreVersion, versionAddr address, bundle string) error {
+	attributes := version.Attributes
+	phased, err := e.src.GetAppStoreVersionPhasedRelease(version.ID)
 	if err != nil {
 		if isNotFound(err) {
 			return nil
 		}
-		return e.failed(fmt.Sprintf("the App Review information of %s %s", bundle, attributes.VersionString), err)
+		return e.failed(fmt.Sprintf("the phased release of %s %s", bundle, attributes.VersionString), err)
 	}
-	r, raddr := e.resource(f, "apple_app_store_review_detail", detail.ID, version.ID, bundle, platform)
-	r.set("app_store_version_id", ref(addr.traversal("id")))
-	e.reviewContact(r, raddr, reviewDetail(detail.Attributes), "app_review_"+slug(bundle)+"_"+slug(platform)+"_demo_password")
 
+	p, paddr := e.resource(f, "apple_app_store_version_phased_release", phased.ID, version.ID, bundle, attributes.Platform)
+	p.set("app_store_version_id", ref(versionAddr.traversal("id")))
+	if state := phased.Attributes.PhasedReleaseState; state != nil && *state != models.PhasedReleaseStateInactive {
+		e.note(Attention, paddr.String(),
+			"The phased release of %s %s is %s. Destroying this resource leaves a rollout that has started alone; pause, resume or complete it with apple release phased.", bundle, attributes.VersionString, *state)
+	}
 	return nil
 }
 

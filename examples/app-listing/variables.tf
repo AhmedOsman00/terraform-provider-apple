@@ -71,6 +71,18 @@ variable "automatic_release" {
   default     = false
 }
 
+variable "phased_release" {
+  description = <<-EOT
+    Whether the version goes out over seven days to users with automatic
+    updates, rather than to all of them at once.
+
+    It has to be set before the version goes live. Pause, resume or finish the
+    rollout with `apple release phased`.
+  EOT
+  type        = bool
+  default     = false
+}
+
 variable "primary_locale" {
   description = <<-EOT
     The app's primary language, as an App Store locale code such as en-US.

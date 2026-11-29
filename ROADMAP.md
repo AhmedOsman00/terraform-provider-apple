@@ -278,7 +278,7 @@ an example):
       `total_count` / `filtered_count`, and no `last_updated`.
 
 Also for 1.0:
-- [ ] Phased release (`appStoreVersionPhasedReleases`): a setting on most
+- [x] Phased release (`appStoreVersionPhasedReleases`): a setting on most
       releases.
 - [x] Price point equalizations for apps and in-app purchases
       (`/v3/appPricePoints/{id}/equalizations`,
