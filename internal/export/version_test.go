@@ -73,6 +73,8 @@ var introducedIn = map[string]string{
 	"apple_app_age_rating_declaration": "0.9.0",
 
 	"apple_app_store_version_phased_release": "0.12.0",
+
+	"apple_subscription_promotional_offer": "0.13.0",
 }
 
 // TestMinProviderVersion fails when an exporter names a resource that

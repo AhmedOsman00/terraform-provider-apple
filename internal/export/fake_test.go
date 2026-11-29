@@ -240,6 +240,33 @@ func (f *fakeAccount) GetSubscriptionIntroductoryOffers(string, []string) ([]mod
 	}, nil
 }
 
+func (f *fakeAccount) GetSubscriptionPromotionalOffers(string, []string) ([]models.SubscriptionPromotionalOffer, error) {
+	return []models.SubscriptionPromotionalOffer{
+		{ID: "SPO2", Attributes: models.SubscriptionPromotionalOfferAttributes{
+			Name: ptr("Annual discount"), OfferCode: ptr("annual_half"),
+			OfferMode: ptr(models.SubscriptionOfferModePayUpFront), Duration: ptr(models.SubscriptionOfferDurationOneMonth), NumberOfPeriods: ptr(1),
+		}},
+		{ID: "SPO1", Attributes: models.SubscriptionPromotionalOfferAttributes{
+			Name: ptr("Win back"), OfferCode: ptr("win_back"),
+			OfferMode: ptr(models.SubscriptionOfferModeFreeTrial), Duration: ptr(models.SubscriptionOfferDurationOneMonth), NumberOfPeriods: ptr(1),
+		}},
+	}, nil
+}
+
+func (f *fakeAccount) GetSubscriptionPromotionalOfferPrices(offerID string) ([]models.SubscriptionPromotionalOfferPrice, error) {
+	price := func(territory, point string) models.SubscriptionPromotionalOfferPrice {
+		relationships := &models.SubscriptionPromotionalOfferPriceRelationships{Territory: id("territories", territory)}
+		if point != "" {
+			relationships.SubscriptionPricePoint = id("subscriptionPricePoints", point)
+		}
+		return models.SubscriptionPromotionalOfferPrice{ID: offerID + "-" + territory, Relationships: relationships}
+	}
+	if offerID == "SPO2" {
+		return []models.SubscriptionPromotionalOfferPrice{price("USA", "spp-usa-promo"), price("GBR", "spp-gbr-promo")}, nil
+	}
+	return []models.SubscriptionPromotionalOfferPrice{price("USA", ""), price("GBR", "")}, nil
+}
+
 func (f *fakeAccount) GetInAppPurchases(string) ([]models.InAppPurchase, error) {
 	return []models.InAppPurchase{{ID: "IAP1", Attributes: models.InAppPurchaseAttributes{
 		Name: "Pro Unlock", ProductID: "com.example.app.pro", InAppPurchaseType: ptr(models.InAppPurchaseType("NON_CONSUMABLE")), FamilySharable: ptr(true),

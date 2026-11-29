@@ -159,6 +159,68 @@ type introductoryOfferValues struct {
 	TargetSubscriptionPlanType types.String `tfsdk:"target_subscription_plan_type"`
 }
 
+// subscriptionPromotionalOfferModel maps the promotional offer schema.
+type subscriptionPromotionalOfferModel struct {
+	ID                         types.String                  `tfsdk:"id"`
+	SubscriptionID             types.String                  `tfsdk:"subscription_id"`
+	Name                       types.String                  `tfsdk:"name"`
+	OfferCode                  types.String                  `tfsdk:"offer_code"`
+	OfferMode                  types.String                  `tfsdk:"offer_mode"`
+	Duration                   types.String                  `tfsdk:"duration"`
+	NumberOfPeriods            types.Int64                   `tfsdk:"number_of_periods"`
+	TargetSubscriptionPlanType types.String                  `tfsdk:"target_subscription_plan_type"`
+	Prices                     []promotionalOfferPriceValues `tfsdk:"prices"`
+}
+
+// promotionalOfferPriceValues is one price of a promotional offer: the element
+// type of the resource's prices set and of the listing's prices list.
+//
+// It carries no id, for the reason subscriptionSchedulePriceModel carries none:
+// a computed attribute inside a set makes the element unknown at plan time.
+type promotionalOfferPriceValues struct {
+	TerritoryID  types.String `tfsdk:"territory_id"`
+	PricePointID types.String `tfsdk:"price_point_id"`
+}
+
+// subscriptionPromotionalOffersDataSourceModel maps the promotional offer
+// listing.
+type subscriptionPromotionalOffersDataSourceModel struct {
+	// Scope
+	SubscriptionID types.String `tfsdk:"subscription_id"`
+
+	// Filter configuration. territories is sent to Apple as
+	// filter[territory]; the rest are applied in memory. territories is a
+	// types.List for the reason the introductory offer listing's is.
+	Territories types.List   `tfsdk:"territories"`
+	NamePattern types.String `tfsdk:"name_pattern"`
+	OfferCode   types.String `tfsdk:"offer_code"`
+	OfferMode   types.String `tfsdk:"offer_mode"`
+
+	// Result control
+	Limit     types.Int64  `tfsdk:"limit"`
+	SortBy    types.String `tfsdk:"sort_by"`
+	SortOrder types.String `tfsdk:"sort_order"`
+
+	// Output
+	PromotionalOffers []subscriptionPromotionalOfferListModel `tfsdk:"promotional_offers"`
+
+	// Computed metadata
+	TotalCount    types.Int64 `tfsdk:"total_count"`
+	FilteredCount types.Int64 `tfsdk:"filtered_count"`
+}
+
+// subscriptionPromotionalOfferListModel is one offer in the listing.
+type subscriptionPromotionalOfferListModel struct {
+	ID                         types.String                  `tfsdk:"id"`
+	Name                       types.String                  `tfsdk:"name"`
+	OfferCode                  types.String                  `tfsdk:"offer_code"`
+	OfferMode                  types.String                  `tfsdk:"offer_mode"`
+	Duration                   types.String                  `tfsdk:"duration"`
+	NumberOfPeriods            types.Int64                   `tfsdk:"number_of_periods"`
+	TargetSubscriptionPlanType types.String                  `tfsdk:"target_subscription_plan_type"`
+	Prices                     []promotionalOfferPriceValues `tfsdk:"prices"`
+}
+
 // subscriptionGroupsDataSourceModel maps the listing data source for groups.
 type subscriptionGroupsDataSourceModel struct {
 	// Scope
@@ -359,6 +421,18 @@ var (
 	// IntroductoryOfferSortByValidator validates sort field options for
 	// introductory offers.
 	IntroductoryOfferSortByValidator = stringvalidator.OneOf("territory", "start_date", "end_date", "offer_mode")
+
+	// OfferCodeValidator validates a promotional offer code. Apple answers
+	// anything else with a 409: "OfferCode can only contain alphanumeric
+	// characters, underscores, and periods" (live API, 2026-11-29).
+	OfferCodeValidator = stringvalidator.RegexMatches(
+		regexp.MustCompile(`^[A-Za-z0-9_.]+$`),
+		"Offer code can contain only letters, digits, underscores and periods",
+	)
+
+	// PromotionalOfferSortByValidator validates sort field options for
+	// promotional offers.
+	PromotionalOfferSortByValidator = stringvalidator.OneOf("name", "offer_code", "offer_mode")
 
 	// SortOrderValidator validates sort order options.
 	SortOrderValidator = stringvalidator.OneOf("asc", "desc")

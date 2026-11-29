@@ -102,6 +102,52 @@ resource "apple_subscription_introductory_offer_schedule" "com_example_app_month
 }
 
 import {
+  to = apple_subscription_promotional_offer.com_example_app_monthly_annual_half
+  id = "SPO2"
+}
+resource "apple_subscription_promotional_offer" "com_example_app_monthly_annual_half" {
+  subscription_id   = apple_subscription.com_example_app_monthly.id
+  name              = "Annual discount"
+  offer_code        = "annual_half"
+  offer_mode        = "PAY_UP_FRONT"
+  duration          = "ONE_MONTH"
+  number_of_periods = 1
+  prices = [
+    {
+      price_point_id = "spp-gbr-promo"
+      territory_id   = "GBR"
+    },
+    {
+      price_point_id = "spp-usa-promo"
+      territory_id   = "USA"
+    },
+  ]
+  depends_on = [apple_subscription_availability.com_example_app_monthly]
+}
+
+import {
+  to = apple_subscription_promotional_offer.com_example_app_monthly_win_back
+  id = "SPO1"
+}
+resource "apple_subscription_promotional_offer" "com_example_app_monthly_win_back" {
+  subscription_id   = apple_subscription.com_example_app_monthly.id
+  name              = "Win back"
+  offer_code        = "win_back"
+  offer_mode        = "FREE_TRIAL"
+  duration          = "ONE_MONTH"
+  number_of_periods = 1
+  prices = [
+    {
+      territory_id = "GBR"
+    },
+    {
+      territory_id = "USA"
+    },
+  ]
+  depends_on = [apple_subscription_availability.com_example_app_monthly]
+}
+
+import {
   to = apple_in_app_purchase.com_example_app_pro
   id = "6478123456/IAP1"
 }

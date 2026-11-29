@@ -1,3 +1,11 @@
+## 0.6.0 (Unreleased)
+
+FEATURES:
+
+* **`apple terraform export` writes `apple_subscription_promotional_offer`**,
+  one per offer with its prices, imported by the offer ID. It therefore pins
+  provider `>= 0.13.0`. Release this CLI only after provider 0.13.0.
+
 ## 0.5.0 (November 29, 2026)
 
 FEATURES:
