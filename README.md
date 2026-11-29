@@ -20,6 +20,7 @@ signing key, and nothing Terraform stores is secret.
 | [`docs/guides/code-signing.md`](docs/guides/code-signing.md) | The `fastlane match` replacement, end to end |
 | [`docs/guides/releasing.md`](docs/guides/releasing.md) | A release with the provider and the `apple` CLI together |
 | [`cli/`](cli/) | The `apple` CLI: the actions that go with the provider's state |
+| [`COMPATIBILITY.md`](COMPATIBILITY.md) | What a release may and may not break, and how deprecations work |
 | [`examples/signing/`](examples/signing/) | A runnable module that manages a full signing setup |
 
 ## Requirements
