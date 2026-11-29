@@ -224,7 +224,7 @@ invitations; `app` = listing.
       schema and import IDs, the CLI's flags, `APPLE_*` variables, exit codes and
       `--json` shapes, and the export's version-pin contract. State how long a
       deprecation lasts and how it is announced.
-- [ ] Bring `CLAUDE.md` up to date: the `ci` package (Xcode Cloud) and the
+- [x] Bring `CLAUDE.md` up to date: the `ci` package (Xcode Cloud) and the
       `releasing` guide aren't described.
 
 ## 5. Distribution and project hygiene
