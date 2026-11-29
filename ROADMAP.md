@@ -232,7 +232,7 @@ invitations; `app` = listing.
 - [ ] **Publish to the OpenTofu Registry** as `ahmedosman00/apple`. OpenTofu
       resolves the address against `registry.opentofu.org`, where the provider
       isn't listed, so OpenTofu users currently can't install it.
-- [ ] **Release as a draft and publish once every asset is attached**
+- [x] **Release as a draft and publish once every asset is attached**
       (`release.draft: true` in `.goreleaser.yml`, then `gh release edit
       --draft=false`), so neither registry ingests half a release.
 - [ ] Run the release job in a GitHub `release` environment that holds the

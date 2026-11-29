@@ -16,6 +16,9 @@ permissions:
 jobs:
   goreleaser:
     runs-on: ubuntu-latest
+    # The environment holds the release secrets and admits only release
+    # tags (v* and cli-v*), so a workflow run from any other ref cannot sign.
+    environment: release
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -71,3 +74,32 @@ jobs:
           # A cli-v* tag can sit on the same commit, and GoReleaser would
           # otherwise describe whichever tag git lists first.
           GORELEASER_CURRENT_TAG: ${{ github.ref_name }}
+
+      # GoReleaser leaves the release as a draft (.goreleaser.yml). Publish it
+      # only when every file the signed checksums name is attached, together
+      # with the checksums and their signature, since publishing is what the
+      # Registry ingests and it ingests a version once.
+      - name: Check assets and publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          sums="dist/terraform-provider-apple_${version}_SHA256SUMS"
+          if [ ! -s "$sums" ]; then
+            echo "GoReleaser wrote no $sums." >&2
+            exit 1
+          fi
+          attached=$(gh release view "$GITHUB_REF_NAME" --json assets --jq '.assets[] | select(.state == "uploaded") | .name')
+          missing=0
+          for name in $(awk '{print $2}' "$sums") "$(basename "$sums")" "$(basename "$sums").sig"; do
+            if ! grep -qxF "$name" <<< "$attached"; then
+              echo "Not attached to the draft: $name" >&2
+              missing=1
+            fi
+          done
+          if [ "$missing" -ne 0 ]; then
+            echo "Leaving $GITHUB_REF_NAME as a draft. Rerun the workflow to replace it." >&2
+            exit 1
+          fi
+          echo "All $(wc -l < "$sums") checksummed files are attached."
+          gh release edit "$GITHUB_REF_NAME" --draft=false

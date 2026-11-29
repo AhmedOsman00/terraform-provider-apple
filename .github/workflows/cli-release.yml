@@ -17,6 +17,9 @@ permissions:
 jobs:
   release:
     runs-on: ubuntu-latest
+    # The environment holds the release secrets and admits only release
+    # tags (v* and cli-v*), so a workflow run from any other ref cannot sign.
+    environment: release
     env:
       TAP_TOKEN: ${{ secrets.HOMEBREW_TAP_TOKEN }}
     steps:
