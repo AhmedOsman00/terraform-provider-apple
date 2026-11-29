@@ -108,29 +108,36 @@ func TestAccAppSettingsResource_contentRights(t *testing.T) {
 		PreCheck:                 func() { testAccPreCheckSubscription(t) },
 		ProtoV6ProviderFactories: testAccProtoV6ProviderFactories,
 		CheckDestroy:             testAccCheckAppStillExists,
+		// The steps flip the declaration and flip it back, so the test ends on
+		// the answer TestAccUpgrade/appSettings applies. That case applies with
+		// the released provider, which does not wait for Apple's reads to catch
+		// up with a write (see UpdateApp), so it has to find nothing to change.
 		Steps: []resource.TestStep{
 			{
-				Config: testAccAppSettingsConfig("DOES_NOT_USE_THIRD_PARTY_CONTENT"),
+				Config: testAccAppSettingsConfig("USES_THIRD_PARTY_CONTENT"),
 				Check: resource.ComposeAggregateTestCheckFunc(
 					resource.TestCheckResourceAttr("apple_app_settings.test", "app_id", testAccAppID()),
 					resource.TestCheckResourceAttr("apple_app_settings.test",
-						"content_rights_declaration", "DOES_NOT_USE_THIRD_PARTY_CONTENT"),
+						"content_rights_declaration", "USES_THIRD_PARTY_CONTENT"),
 					resource.TestCheckResourceAttrSet("apple_app_settings.test", "bundle_id"),
 					resource.TestCheckResourceAttrSet("apple_app_settings.test", "sku"),
 				),
 			},
 			// The whole point of the resource: flipping the declaration App
-			// Store Connect blocks a submission on.
+			// Store Connect blocks a submission on. The refresh after this step
+			// is what failed before UpdateApp waited for the read to settle.
 			{
-				Config: testAccAppSettingsConfig("USES_THIRD_PARTY_CONTENT"),
+				Config: testAccAppSettingsConfig("DOES_NOT_USE_THIRD_PARTY_CONTENT"),
 				Check: resource.TestCheckResourceAttr("apple_app_settings.test",
-					"content_rights_declaration", "USES_THIRD_PARTY_CONTENT"),
+					"content_rights_declaration", "DOES_NOT_USE_THIRD_PARTY_CONTENT"),
 			},
 			{
 				ResourceName:      "apple_app_settings.test",
 				ImportState:       true,
 				ImportStateId:     testAccAppID(),
 				ImportStateVerify: true,
+				// The resource is the app record and has no id of its own.
+				ImportStateVerifyIdentifierAttribute: "app_id",
 				// Apple omits a URL it holds no value for, so Read leaves the
 				// optional ones null rather than writing over configuration.
 				ImportStateVerifyIgnore: []string{

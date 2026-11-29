@@ -14,6 +14,11 @@ FEATURES:
 
 BUG FIXES:
 
+* **A plan straight after changing `apple_app_settings` no longer shows the
+  change undone.** Apple's reads of an app record lag its writes by a few
+  seconds, so a refresh right after an apply, such as a CI drift check, read
+  the old `content_rights_declaration` and planned to set it again. The write
+  now waits briefly until Apple's reads catch up.
 * **`apple_user_invitation` no longer resends an imported invitation that
   allows provisioning.** `provisioning_allowed` defaulted to `false` and forces
   replacement, so a configuration that left it out cancelled the invitation and
