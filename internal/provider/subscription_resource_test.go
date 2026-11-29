@@ -1442,3 +1442,145 @@ func testAccCheckPromotionalOfferTerritories(resourceName string, want ...string
 		return nil
 	}
 }
+
+// TestAccSubscriptionPromotionalOfferResource_paid covers a paid offer: prices
+// with price points, created in USA and GBR, then a new base price made in
+// place. GBR follows USA through the equalization, so both price points change,
+// and the check asks Apple for each.
+func TestAccSubscriptionPromotionalOfferResource_paid(t *testing.T) {
+	referenceName := "Terraform Promo Paid " + acctest.RandString(6)
+	productID := testAccSubscriptionProductID()
+	name := testAccProductName("Pro Promo Paid")
+	offerCode := testAccPromotionalOfferCode()
+	var offerID string
+	sameOffer := resource.TestCheckResourceAttrWith("apple_subscription_promotional_offer.test", "id", func(value string) error {
+		if value != offerID {
+			return fmt.Errorf("offer replaced: id %s, was %s", value, offerID)
+		}
+		return nil
+	})
+
+	resource.Test(t, resource.TestCase{
+		PreCheck:                 func() { testAccPreCheckSubscription(t) },
+		ProtoV6ProviderFactories: testAccProtoV6ProviderFactories,
+		CheckDestroy: testAccCheckDestroyAll(
+			testAccCheckSubscriptionDestroy,
+			testAccCheckSubscriptionGroupDestroy,
+		),
+		Steps: []resource.TestStep{
+			{
+				Config: testAccSubscriptionPaidPromotionalOfferConfig(referenceName, productID, name, offerCode, "0.99"),
+				Check: resource.ComposeAggregateTestCheckFunc(
+					resource.TestCheckResourceAttr("apple_subscription_promotional_offer.test", "offer_mode", "PAY_AS_YOU_GO"),
+					resource.TestCheckResourceAttr("apple_subscription_promotional_offer.test", "prices.#", "2"),
+					testAccCheckPromotionalOfferTerritories("apple_subscription_promotional_offer.test", "GBR", "USA"),
+					testAccCheckPromotionalOfferPricePoints("apple_subscription_promotional_offer.test"),
+					resource.TestCheckResourceAttrWith("apple_subscription_promotional_offer.test", "id", func(value string) error {
+						offerID = value
+						return nil
+					}),
+				),
+			},
+			{
+				ResourceName:      "apple_subscription_promotional_offer.test",
+				ImportState:       true,
+				ImportStateVerify: true,
+			},
+			{
+				Config: testAccSubscriptionPaidPromotionalOfferConfig(referenceName, productID, name, offerCode, "1.99"),
+				Check: resource.ComposeAggregateTestCheckFunc(
+					sameOffer,
+					resource.TestCheckResourceAttr("apple_subscription_promotional_offer.test", "prices.#", "2"),
+					testAccCheckPromotionalOfferTerritories("apple_subscription_promotional_offer.test", "GBR", "USA"),
+					testAccCheckPromotionalOfferPricePoints("apple_subscription_promotional_offer.test"),
+				),
+			},
+		},
+	})
+}
+
+// testAccSubscriptionPaidPromotionalOfferConfig gives a subscription available
+// in USA and GBR two months at a reduced price, priced at usaPrice in USA and
+// at Apple's equivalent in GBR.
+func testAccSubscriptionPaidPromotionalOfferConfig(referenceName, productID, name, offerCode, usaPrice string) string {
+	return testAccSubscriptionConfig(referenceName, productID, name, "ONE_MONTH") + fmt.Sprintf(`
+resource "apple_subscription_localization" "test" {
+  subscription_id = apple_subscription.test.id
+  locale          = "en-US"
+  name            = %[1]q
+  description     = "Everything in Pro, billed monthly."
+}
+
+resource "apple_subscription_availability" "test" {
+  subscription_id       = apple_subscription.test.id
+  available_territories = ["USA", "GBR"]
+}
+
+data "apple_subscription_price_points" "test" {
+  subscription_id = apple_subscription.test.id
+  territories     = ["USA"]
+  customer_price  = %[3]q
+  limit           = 1
+}
+
+data "apple_subscription_price_point_equalizations" "test" {
+  price_point_id = data.apple_subscription_price_points.test.price_points[0].id
+  territories    = ["GBR"]
+}
+
+resource "apple_subscription_promotional_offer" "test" {
+  subscription_id   = apple_subscription.test.id
+  name              = "Two months discount"
+  offer_code        = %[2]q
+  offer_mode        = "PAY_AS_YOU_GO"
+  duration          = "ONE_MONTH"
+  number_of_periods = 2
+  prices = [
+    { territory_id = "USA", price_point_id = data.apple_subscription_price_points.test.price_points[0].id },
+    { territory_id = "GBR", price_point_id = data.apple_subscription_price_point_equalizations.test.price_point_ids["GBR"] },
+  ]
+
+  depends_on = [apple_subscription_availability.test]
+}
+`, name, offerCode, usaPrice)
+}
+
+// testAccCheckPromotionalOfferPricePoints asks Apple for the offer's prices and
+// compares each territory's price point with state's.
+func testAccCheckPromotionalOfferPricePoints(resourceName string) resource.TestCheckFunc {
+	return func(s *terraform.State) error {
+		rs, err := testAccStateResource(s, resourceName)
+		if err != nil {
+			return err
+		}
+
+		want := map[string]string{}
+		for i := 0; ; i++ {
+			territory, ok := rs.Attributes[fmt.Sprintf("prices.%d.territory_id", i)]
+			if !ok {
+				break
+			}
+			want[territory] = rs.Attributes[fmt.Sprintf("prices.%d.price_point_id", i)]
+		}
+
+		client, err := testAccAPIClient()
+		if err != nil {
+			return fmt.Errorf("could not build API client: %w", err)
+		}
+		prices, err := client.GetSubscriptionPromotionalOfferPrices(rs.ID)
+		if err != nil {
+			return fmt.Errorf("reading the prices of promotional offer %s: %w", rs.ID, err)
+		}
+
+		for _, price := range prices {
+			if price.Relationships == nil || price.Relationships.Territory == nil || price.Relationships.SubscriptionPricePoint == nil {
+				return fmt.Errorf("promotional offer %s has a price without a territory or price point: %+v", rs.ID, price)
+			}
+			territory := price.Relationships.Territory.Data.ID
+			if got := price.Relationships.SubscriptionPricePoint.Data.ID; got == "" || got != want[territory] {
+				return fmt.Errorf("promotional offer %s charges price point %q in %s at Apple, state says %q", rs.ID, got, territory, want[territory])
+			}
+		}
+		return nil
+	}
+}
