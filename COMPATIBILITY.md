@@ -131,12 +131,23 @@ Within a major version, nothing is removed without first being deprecated.
 4. **It stays until the next major release.** A deprecation made in 1.x keeps
    working for the rest of 1.x and is removed no earlier than 2.0.0, where the
    changelog lists the removal under **BREAKING CHANGES**.
+5. **It is released before it is removed.** A deprecation ships in at least one
+   minor release before the major that removes it, so the warning has been
+   seen by anyone who upgrades one release at a time.
+
+There is no fixed deprecation window within a major version, because removing
+something in a minor release would break the configurations still using it,
+which is the change a major version exists for.
 
 ## Supported versions
 
 - **Terraform 1.0 and later.** The provider speaks plugin protocol 6. The
   acceptance workflow runs against 1.0, 1.5, 1.9 and the latest release.
-  Raising the minimum Terraform version is a breaking change.
+  Raising the minimum Terraform version is a breaking change. A feature that
+  needs a newer Terraform, such as a write-only attribute (1.11), may still
+  arrive in a minor release as an addition: older versions cannot use it and
+  keep working with everything else. Only a change that would take something
+  away from older versions waits for a major.
 - **OpenTofu** is not supported yet. It is planned in
   [`ROADMAP.md`](ROADMAP.md).
 - **The CLI** runs on macOS and Linux. Commands that need the keychain or
