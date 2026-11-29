@@ -248,6 +248,39 @@ type subscriptionPricePointEqualizationsDataSourceModel struct {
 	TotalCount types.Int64 `tfsdk:"total_count"`
 }
 
+// subscriptionIntroductoryOffersDataSourceModel maps the introductory offer
+// listing.
+type subscriptionIntroductoryOffersDataSourceModel struct {
+	// Scope
+	SubscriptionID types.String `tfsdk:"subscription_id"`
+
+	// Filter configuration. territories is sent to Apple as
+	// filter[territory]; offer_mode is applied in memory. territories is a
+	// types.List rather than a Go slice so a list unknown at validation time
+	// (a variable, a for expression) decodes.
+	Territories types.List   `tfsdk:"territories"`
+	OfferMode   types.String `tfsdk:"offer_mode"`
+
+	// Result control
+	Limit     types.Int64  `tfsdk:"limit"`
+	SortBy    types.String `tfsdk:"sort_by"`
+	SortOrder types.String `tfsdk:"sort_order"`
+
+	// Output
+	IntroductoryOffers []subscriptionIntroductoryOfferListModel `tfsdk:"introductory_offers"`
+
+	// Computed metadata
+	TotalCount    types.Int64 `tfsdk:"total_count"`
+	FilteredCount types.Int64 `tfsdk:"filtered_count"`
+}
+
+// subscriptionIntroductoryOfferListModel is one offer in the listing: Apple's
+// ID beside the same values the schedule resource records per offer.
+type subscriptionIntroductoryOfferListModel struct {
+	ID types.String `tfsdk:"id"`
+	introductoryOfferValues
+}
+
 // Subscription validators.
 var (
 	// ProductIDValidator validates a subscription product identifier.
@@ -322,6 +355,10 @@ var (
 
 	// SubscriptionSortByValidator validates sort field options for subscriptions.
 	SubscriptionSortByValidator = stringvalidator.OneOf("name", "product_id", "state", "group_level")
+
+	// IntroductoryOfferSortByValidator validates sort field options for
+	// introductory offers.
+	IntroductoryOfferSortByValidator = stringvalidator.OneOf("territory", "start_date", "end_date", "offer_mode")
 
 	// SortOrderValidator validates sort order options.
 	SortOrderValidator = stringvalidator.OneOf("asc", "desc")

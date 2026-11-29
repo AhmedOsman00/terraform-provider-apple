@@ -905,3 +905,71 @@ func samePrice(configured, reported string) bool {
 
 	return a.Cmp(b) == 0
 }
+
+// IntroductoryOfferFilters represents the in-memory filters for the
+// introductory offer listing. Territories are not here: they are sent to
+// Apple as filter[territory].
+type IntroductoryOfferFilters struct {
+	OfferMode string
+}
+
+// FilterIntroductoryOffers applies the in-memory filters. offer_mode is an
+// exact match on Apple's enum, and an offer Apple reported without one cannot
+// match a filter that asks for one.
+func FilterIntroductoryOffers(offers []models.SubscriptionIntroductoryOffer, filters IntroductoryOfferFilters) []models.SubscriptionIntroductoryOffer {
+	filtered := make([]models.SubscriptionIntroductoryOffer, 0, len(offers))
+	for _, offer := range offers {
+		if filters.OfferMode != "" {
+			if offer.Attributes.OfferMode == nil || string(*offer.Attributes.OfferMode) != filters.OfferMode {
+				continue
+			}
+		}
+		filtered = append(filtered, offer)
+	}
+	return filtered
+}
+
+// SortIntroductoryOffers sorts offers in place. Every key falls back to
+// territory then start date, so offers that tie on the key keep a stable,
+// meaningful order rather than Apple's listing order, which means nothing.
+// A missing value sorts as "" (or 0), first in ascending order.
+func SortIntroductoryOffers(offers []models.SubscriptionIntroductoryOffer, sortBy, sortOrder string) {
+	ascending := sortOrder != "desc"
+	key := func(offer models.SubscriptionIntroductoryOffer) string {
+		switch sortBy {
+		case "start_date":
+			return stringOf(offer.Attributes.StartDate)
+		case "end_date":
+			return stringOf(offer.Attributes.EndDate)
+		case "offer_mode":
+			if offer.Attributes.OfferMode == nil {
+				return ""
+			}
+			return string(*offer.Attributes.OfferMode)
+		default:
+			return offerTerritory(offer)
+		}
+	}
+	tiebreak := func(offer models.SubscriptionIntroductoryOffer) string {
+		return offerTerritory(offer) + "\x00" + stringOf(offer.Attributes.StartDate) + "\x00" + offer.ID
+	}
+
+	sort.SliceStable(offers, func(i, j int) bool {
+		ki, kj := key(offers[i]), key(offers[j])
+		if ki == kj {
+			ki, kj = tiebreak(offers[i]), tiebreak(offers[j])
+		}
+		if ascending {
+			return ki < kj
+		}
+		return ki > kj
+	})
+}
+
+// stringOf reads an optional string, treating a missing one as "".
+func stringOf(s *string) string {
+	if s == nil {
+		return ""
+	}
+	return *s
+}

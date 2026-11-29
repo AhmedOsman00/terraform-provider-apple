@@ -264,7 +264,7 @@ an example):
 - [ ] **Offer codes** (`apple_subscription_offer_code`, `_custom_code`,
       `_one_time_use_code`, and data sources for the codes and the one-time-use
       code values).
-- [ ] An `apple_subscription_introductory_offers` listing data source, the one
+- [x] An `apple_subscription_introductory_offers` listing data source, the one
       piece of introductory offer coverage still missing. An implementation
       already exists under MPL-2.0 and can be ported rather than written: a
       required `subscription_id`, a `territories` filter sent to Apple as
