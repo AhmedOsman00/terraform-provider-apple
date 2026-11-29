@@ -667,8 +667,16 @@ registered resource has no subtest and no recorded exemption. The exemptions are
 | `user` | `TestAccUserResource_basic`; removes the member on destroy | `APPLE_TEST_USER_EMAIL` + `APPLE_TEST_ALLOW_USER_REMOVAL` (step 8) |
 
 A run of step 2 includes the upgrade subtests, which roughly doubles its length.
-To run them alone: `make testacc-local RUN=TestAccUpgrade`, or one with
+To run them alone: `make testacc-local RUN='^TestAccUpgrade$'`, or one with
 `RUN=TestAccUpgrade/bundleID`.
+
+`TestAccUpgradeImport` runs the same subtests, under the same guards, as import
+upgrade tests. Each applies with the released provider, drops every resource
+from state with `removed` blocks (nothing at Apple is deleted), imports them all
+again with the released provider, then plans with the working tree and fails
+unless the plan is empty. It creates what `TestAccUpgrade` creates, and the
+import step refuses to apply a plan that destroys or replaces anything. It needs
+Terraform 1.7. Run it with `make testacc-local RUN='^TestAccUpgradeImport$'`.
 
 ## The apple CLI
 
