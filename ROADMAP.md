@@ -182,10 +182,14 @@ invitations; `app` = listing.
   - [x] `apple_ci_workflow` (2026-11-30): `TestAccCiWorkflowResource_basic`
         passed against fenn-money's staging app, connected to Xcode Cloud for
         it, with its default workflow disabled.
-  - [ ] Needs a build uploaded to the test app (`APPLE_TEST_BUILD_*`):
-        `apple_beta_group_build` and `apple_beta_build_localization`. fenn's
-        builds will not do: the build localization test writes and then
-        deletes a German note, which fenn's builds already carry.
+  - [x] `apple_beta_group_build` (2026-11-30): `TestAccBetaGroupBuildResource_basic`
+        passed on Fenn Staging's build 2 (1.1.0), run once with
+        `APPLE_TEST_APP_ID` and the build variables overridden. The test uses
+        its own internal group with nobody in it.
+  - [x] `apple_beta_build_localization`: covered by fenn-money's staging and
+        production pipelines, whose `apple build wait --what-to-test` writes a
+        note on every build through the same API calls. Its test is not run,
+        because on a fenn build it would delete the German note.
   - [x] `apple screenshots capture`: removed for CLI 1.0.0 instead (2026-11-30).
         It only drove `xcrun simctl`, which a script does as well.
 - [ ] Every new resource from section 6 before it ships. Promotional offers
