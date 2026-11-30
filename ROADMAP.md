@@ -187,8 +187,12 @@ invitations; `app` = listing.
 - [ ] Every new resource from section 6 before it ships. Promotional offers
       and the introductory offers listing ran live on 2026-11-29; phased release
       waits on fenn-money's next release.
-- [ ] Settle the one remaining code-level unknown: whether Apple ever answers
+- [x] Settle the one remaining code-level unknown: whether Apple ever answers
       "last localization" 409 when deleting a subscription group localization.
+      It does not for a group never submitted (2026-11-30): the only
+      localization deletes cleanly, with or without a subscription in the
+      group. `Delete` keeps tolerating the 409 in case an approved group
+      differs, which would take a group through App Review to check.
 - [ ] Run `acceptance.yml` once per release. The `APPLE_TEST_APP_ID` secret is
       set: the last run, on `main` on 2026-11-28, ran the app tests.
 - [x] A "Last live run" column in `ACCEPTANCE_TESTING.md`, copied from the
