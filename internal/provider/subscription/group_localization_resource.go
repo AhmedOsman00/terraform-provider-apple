@@ -259,7 +259,10 @@ func (r *subscriptionGroupLocalizationResource) Delete(ctx context.Context, req 
 
 		// Tolerated defensively, in case Apple applies to a group the rule an
 		// in-app purchase version is under -- a version must keep at least one
-		// localization. Erroring here would fail the whole destroy and leave
+		// localization. For a group never submitted it does not: deleting the
+		// only localization succeeds, with or without a subscription in the
+		// group (live API, 2026-11-30). An approved group is unchecked, so the
+		// branch stays. Erroring here would fail the whole destroy and leave
 		// the group behind, and the record goes away with the group anyway, so
 		// warn and drop it from state instead.
 		if strings.Contains(errMsg, "last localization") {
