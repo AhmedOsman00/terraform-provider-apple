@@ -174,9 +174,11 @@ invitations; `app` = listing.
         `TestAccMerchantIDResource_validation`, was the test expecting the old
         byte-count message after the switch to character counts; fixed and
         passing.
-  - [ ] `TestAccPhasedReleaseResource_basic`: blocked on the same test app the
-        App Store version upgrade cases need. The current one holds an
-        unreleased 1.0, so Apple refuses a second version.
+  - [ ] `apple_app_store_version_phased_release`: the test is blocked on the
+        test app, which holds an unreleased 1.0, so Apple refuses a second
+        version. fenn-money turns it on for its next release instead (see
+        section 8), which also runs `apple release phased` against a real
+        rollout.
   - [ ] Needs variables the Keychain does not hold: `apple_ci_workflow`
         (`APPLE_TEST_CI_*`), `apple_beta_group_build` and
         `apple_beta_build_localization` (`APPLE_TEST_BUILD_*`).
@@ -184,7 +186,7 @@ invitations; `app` = listing.
         acceptance suite.
 - [ ] Every new resource from section 6 before it ships. Promotional offers
       and the introductory offers listing ran live on 2026-11-29; phased release
-      waits on a test app that has shipped a release.
+      waits on fenn-money's next release.
 - [ ] Settle the one remaining code-level unknown: whether Apple ever answers
       "last localization" 409 when deleting a subscription group localization.
 - [ ] Run `acceptance.yml` once per release. The `APPLE_TEST_APP_ID` secret is
@@ -214,10 +216,14 @@ invitations; `app` = listing.
       0.8.2): every case that applied planned nothing. The run found two bugs,
       fixed in 0.8.3: the in-app purchase version 500 and the age rating
       questions Apple requires on a new app. Repeat once per release.
-- [ ] Run the App Store version upgrade cases (now five, with phased release),
-      apply and import alike. They need a test app that
-      has shipped a release, because Apple will not create a second version
-      while an unreleased first one is being prepared.
+- [x] The App Store version resources: no live test app needed. Their tests
+      and upgrade cases need a test app that has shipped a release, because
+      Apple will not create a second version while an unreleased first one is
+      being prepared. Instead, fenn-money's releases 1.0.0 to 1.3.0 (October to
+      November 2026, provider up to 0.9.0) created each version and its
+      product page, review details and screenshots, attached the build and
+      submitted it. None of those four resources has changed since 0.9.0.
+      Phased release, the fifth, is covered by fenn-money's next release.
 - [x] Upgrade tests for imports: import with the previous release, then plan
       with the working tree. The profile import regression was of this kind,
       and `TestAccUpgrade` only covers state written by an apply.
@@ -393,6 +399,8 @@ Plan:
 - [x] Section 6's 1.0 items shipped in a 0.x release first (0.13.0,
       2026-11-29). The next release is 1.0.
 - [ ] One release candidate used by fenn-money for a full release cycle (TestFlight
-      → submit → live) with no manual fixes.
+      → submit → live) with no manual fixes, with
+      `apple_app_store_version_phased_release` turned on and `apple release
+      phased status` run during the rollout.
 - [ ] Release provider 1.0.0 and CLI 1.0.0 together, with `MinProviderVersion`
       and the export pin moved to `>= 1.0.0, < 2.0.0`.
