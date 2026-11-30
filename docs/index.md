@@ -30,6 +30,8 @@ changes, and a change made by hand in App Store Connect shows up as drift.
   deliver` or an EAS store config: the product page, screenshots, age rating,
   review details, price and storefronts, including reading `deliver`'s
   metadata files as they are.
+- [TestFlight](./guides/testflight.md): replaces `fastlane pilot`: tester
+  groups, testers, which builds each group gets, and what testers read.
 - [Releasing an App](./guides/releasing.md): one App Store release from start
   to finish, with the provider holding the listing and the `apple` CLI doing
   the uploads and submission.
