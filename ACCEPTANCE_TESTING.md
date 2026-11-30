@@ -21,8 +21,8 @@ that test against the live API, copied from the test output. A row reads:
 
 - **Passed** with the date, the code that ran, and where. `0.13.0, local` is
   that release's code under `make testacc-local`; `main after 0.13.0` is
-  unreleased code. `CI` is `acceptance.yml`, run
-  on `main` and on the branch of #53 between 0.10.0 and 0.11.0.
+  unreleased code. `CI` is `acceptance.yml`, the
+  latest run being on `main` on 2026-11-30.
 - **Failed** when the last run failed and a fix has shipped since without a
   passing run to confirm it. **Failing** when no fix exists yet.
 - **Blocked** when the test cannot run on the current test app. Where
@@ -152,9 +152,9 @@ Neither device test declares a `CheckDestroy`, and both use hard-coded UDIDs.
 |---|---|---|---|---|
 | `TestAccDeviceResource` | **Permanent** | Registers iOS UDID `00008030-000A4D8E0AB8802E` as "Test Device", imports it, renames it to "Updated Test Device", then disables it. | **Devices** gains a permanent iPhone row named *Updated Test Device*, status *Disabled*. One iOS slot consumed for the membership year. | Not run: passes once per team, and CI skips it |
 | `TestAccDeviceResourceMacOS` | **Permanent** | Registers Mac UDID `550e8400-e29b-41d4-a716-446655440000` as "Test Mac", then disables it. | **Devices** gains a permanent Mac row named *Test Mac*, status *Disabled*. One Mac slot consumed. | Not run: passes once per team, and CI skips it |
-| `TestAccDevicesDataSource` | Read-only | Nothing. Lists every device in the team. | No change. | Passed 2026-11-28 (CI) |
-| `TestAccDevicesDataSourceFiltered` | Read-only | Nothing. Lists devices, filters to `IOS` in memory. | No change. | Passed 2026-11-28 (CI) |
-| `TestAccDevicesDataSourceWithLimit` | Read-only | Nothing. Lists devices, takes 5. | No change. | Passed 2026-11-28 (CI) |
+| `TestAccDevicesDataSource` | Read-only | Nothing. Lists every device in the team. | No change. | Passed 2026-11-30 (main after 0.13.0, CI) |
+| `TestAccDevicesDataSourceFiltered` | Read-only | Nothing. Lists devices, filters to `IOS` in memory. | No change. | Passed 2026-11-30 (main after 0.13.0, CI) |
+| `TestAccDevicesDataSourceWithLimit` | Read-only | Nothing. Lists devices, takes 5. | No change. | Passed 2026-11-30 (main after 0.13.0, CI) |
 
 The two resource tests are effectively one-shot. A second run tries to register
 the same UDIDs and the provider maps Apple's 409 to *"Device Already Exists"*,
@@ -169,13 +169,13 @@ certificate you must revoke by hand.
 
 | Test | Residue | Creates at Apple | What you see in the portal | Last live run |
 |---|---|---|---|---|
-| `TestAccCertificateResource_basic` | Slot, returned | Issues 1 × `IOS_DEVELOPMENT`; imports it twice (by serial, by display name); revokes. | One Apple Development certificate mid-run, gone at the end. | Passed 2026-11-30 (main after 0.13.0, local) |
-| `TestAccCertificateResource_earlyRenewal` | Slot, returned | Issues 1 × `IOS_DEVELOPMENT`, updates `early_renewal_hours` in place, then sets it to 99999 h — wider than a certificate's one-year life — forcing a reissue. 2 issued in sequence, 2 revoked. | Two Apple Development certificates appear and disappear one after the other, with different serials. | Passed 2026-11-28 (CI) |
-| `TestAccCertificateResource_adoptByCSR` | Slot, returned | Issues 1 × `IOS_DEVELOPMENT`, drops it from state with a non-destroying `removed` block and imports it back (no CSR), plans a CSR from another key (replace, not applied), then adopts a CSR regenerated from the same key in place. Revokes. | One Apple Development certificate mid-run, the same serial throughout, gone at the end. | Passed 2026-11-28 (CI) |
-| `TestAccCertificateResource_requiresReplace` | Slot, returned | Issues `IOS_DEVELOPMENT`, then replaces it with `IOS_DISTRIBUTION`. Both revoked. | One Development then one Distribution certificate. The only certificate test that consumes a *distribution* slot. | Passed 2026-11-28 (CI) |
-| `TestAccCertificateResource_validation` | Plan-only | Nothing. Bad type, bad CSR and negative hours are all rejected by validators. | No change. | Passed 2026-11-28 (CI) |
-| `TestAccCertificatesDataSource_basic` | Slot, returned | Issues 1 × `IOS_DEVELOPMENT`, reads it back through four data sources, revokes. | One Apple Development certificate appears and disappears. | Passed 2026-11-28 (CI) |
-| `TestAccCertificatesDataSource_validation` | Plan-only | Nothing. | No change. | Passed 2026-11-28 (CI) |
+| `TestAccCertificateResource_basic` | Slot, returned | Issues 1 × `IOS_DEVELOPMENT`; imports it twice (by serial, by display name); revokes. | One Apple Development certificate mid-run, gone at the end. | Passed 2026-11-30 (main after 0.13.0, CI) |
+| `TestAccCertificateResource_earlyRenewal` | Slot, returned | Issues 1 × `IOS_DEVELOPMENT`, updates `early_renewal_hours` in place, then sets it to 99999 h — wider than a certificate's one-year life — forcing a reissue. 2 issued in sequence, 2 revoked. | Two Apple Development certificates appear and disappear one after the other, with different serials. | Passed 2026-11-30 (main after 0.13.0, CI) |
+| `TestAccCertificateResource_adoptByCSR` | Slot, returned | Issues 1 × `IOS_DEVELOPMENT`, drops it from state with a non-destroying `removed` block and imports it back (no CSR), plans a CSR from another key (replace, not applied), then adopts a CSR regenerated from the same key in place. Revokes. | One Apple Development certificate mid-run, the same serial throughout, gone at the end. | Passed 2026-11-30 (main after 0.13.0, CI) |
+| `TestAccCertificateResource_requiresReplace` | Slot, returned | Issues `IOS_DEVELOPMENT`, then replaces it with `IOS_DISTRIBUTION`. Both revoked. | One Development then one Distribution certificate. The only certificate test that consumes a *distribution* slot. | Passed 2026-11-30 (main after 0.13.0, CI) |
+| `TestAccCertificateResource_validation` | Plan-only | Nothing. Bad type, bad CSR and negative hours are all rejected by validators. | No change. | Passed 2026-11-30 (main after 0.13.0, CI) |
+| `TestAccCertificatesDataSource_basic` | Slot, returned | Issues 1 × `IOS_DEVELOPMENT`, reads it back through four data sources, revokes. | One Apple Development certificate appears and disappears. | Passed 2026-11-30 (main after 0.13.0, CI) |
+| `TestAccCertificatesDataSource_validation` | Plan-only | Nothing. | No change. | Passed 2026-11-30 (main after 0.13.0, CI) |
 
 Across the whole suite (certificate plus profile tests) roughly nine
 certificates are issued and revoked, but never more than two are alive at once —
@@ -190,18 +190,18 @@ delete would go unnoticed by the test.
 
 | Test | Residue | Creates at Apple | What you see in the portal | Last live run |
 |---|---|---|---|---|
-| `TestAccBundleIDResource_basic` | Net zero | `com.test.terraform-example` (iOS), renamed "Test Example" → "Updated Example". | One App ID appears, its name changes, then it is deleted. | Passed 2026-11-29 (0.13.0, local) |
-| `TestAccBundleIDResource_platforms` | Net zero | Three subtests: `com.test.platform-ios`, `-mac-os`, `-universal`. | Three App IDs appear and are deleted, one per subtest. | Passed 2026-11-29 (0.13.0, local) |
-| `TestAccBundleIDResource_importAdoptsPlatform` | Net zero | `com.test.terraform-import` (iOS); drops it from state with a non-destroying `removed` block, imports it back by identifier, and plans nothing although Apple reports `UNIVERSAL`. | One App ID appears and is deleted. | Passed 2026-11-29 (0.13.0, local) |
-| `TestAccBundleIDResource_validation` | Plan-only | Nothing — bad identifier, empty name, bad platform all fail validation. | No change. | Passed 2026-11-29 (0.13.0, local) |
-| `TestAccBundleIDResource_requiresReplace` | Net zero | `com.test.original`, then replaced by `com.test.changed`. | Two App IDs appear in sequence, both deleted. | Passed 2026-11-29 (0.13.0, local) |
-| `TestAccBundleIDResource_disappears` | Net zero | `com.test.terraform-disappear`, deleted at Apple behind Terraform's back to force drift. | One App ID appears and is deleted mid-test; the destroy finds it already gone. | Passed 2026-11-29 (0.13.0, local) |
-| `TestAccBundleIDsDataSource_basic` | Net zero | `com.test.datasource`, plus an unfiltered list of every Bundle ID in the team. | One App ID appears and is deleted. | Passed 2026-11-29 (0.13.0, local) |
-| `TestAccBundleIDsDataSource_empty` | Read-only | Nothing. Lists every Bundle ID. | No change. | Passed 2026-11-29 (0.13.0, local) |
-| `TestAccBundleIDsDataSource_filtering` | Net zero | `com.test.filter.ios` (iOS) and `com.test.filter.macos` (macOS). | Two App IDs appear and are deleted. | Passed 2026-11-29 (0.13.0, local) |
-| `TestAccBundleIDsDataSource_sorting` | Net zero | `com.test.sort.aaa` and `com.test.sort.zzz`. | Two App IDs appear and are deleted. | Passed 2026-11-29 (0.13.0, local) |
-| `TestAccBundleIDsDataSource_limit` | Read-only | Nothing. Lists Bundle IDs, takes 2. | No change. | Passed 2026-11-29 (0.13.0, local) |
-| `TestAccBundleIDsDataSource_validation` | Plan-only | Nothing. | No change. | Passed 2026-11-29 (0.13.0, local) |
+| `TestAccBundleIDResource_basic` | Net zero | `com.test.terraform-example` (iOS), renamed "Test Example" → "Updated Example". | One App ID appears, its name changes, then it is deleted. | Passed 2026-11-30 (main after 0.13.0, CI) |
+| `TestAccBundleIDResource_platforms` | Net zero | Three subtests: `com.test.platform-ios`, `-mac-os`, `-universal`. | Three App IDs appear and are deleted, one per subtest. | Passed 2026-11-30 (main after 0.13.0, CI) |
+| `TestAccBundleIDResource_importAdoptsPlatform` | Net zero | `com.test.terraform-import` (iOS); drops it from state with a non-destroying `removed` block, imports it back by identifier, and plans nothing although Apple reports `UNIVERSAL`. | One App ID appears and is deleted. | Passed 2026-11-30 (main after 0.13.0, CI) |
+| `TestAccBundleIDResource_validation` | Plan-only | Nothing — bad identifier, empty name, bad platform all fail validation. | No change. | Passed 2026-11-30 (main after 0.13.0, CI) |
+| `TestAccBundleIDResource_requiresReplace` | Net zero | `com.test.original`, then replaced by `com.test.changed`. | Two App IDs appear in sequence, both deleted. | Passed 2026-11-30 (main after 0.13.0, CI) |
+| `TestAccBundleIDResource_disappears` | Net zero | `com.test.terraform-disappear`, deleted at Apple behind Terraform's back to force drift. | One App ID appears and is deleted mid-test; the destroy finds it already gone. | Passed 2026-11-30 (main after 0.13.0, CI) |
+| `TestAccBundleIDsDataSource_basic` | Net zero | `com.test.datasource`, plus an unfiltered list of every Bundle ID in the team. | One App ID appears and is deleted. | Passed 2026-11-30 (main after 0.13.0, CI) |
+| `TestAccBundleIDsDataSource_empty` | Read-only | Nothing. Lists every Bundle ID. | No change. | Passed 2026-11-30 (main after 0.13.0, CI) |
+| `TestAccBundleIDsDataSource_filtering` | Net zero | `com.test.filter.ios` (iOS) and `com.test.filter.macos` (macOS). | Two App IDs appear and are deleted. | Passed 2026-11-30 (main after 0.13.0, CI) |
+| `TestAccBundleIDsDataSource_sorting` | Net zero | `com.test.sort.aaa` and `com.test.sort.zzz`. | Two App IDs appear and are deleted. | Passed 2026-11-30 (main after 0.13.0, CI) |
+| `TestAccBundleIDsDataSource_limit` | Read-only | Nothing. Lists Bundle IDs, takes 2. | No change. | Passed 2026-11-30 (main after 0.13.0, CI) |
+| `TestAccBundleIDsDataSource_validation` | Plan-only | Nothing. | No change. | Passed 2026-11-30 (main after 0.13.0, CI) |
 
 `_platforms` derives its fixtures through `testAccBundleIDPlatformFixture`
 rather than interpolating the platform constant directly. `BundleIdentifierValidator`
@@ -222,13 +222,13 @@ run leaves nothing.
 
 | Test | Residue | Creates at Apple | What you see in the portal | Last live run |
 |---|---|---|---|---|
-| `TestAccBundleIDCapabilityResource_basic` | Net zero | `com.test.terraform-capability` + Push Notifications; then imports it as `<bundle>/<capability>`. | An App ID appears with *Push Notifications* ticked, then both are deleted. | Passed 2026-11-29 (0.13.0, local) |
-| `TestAccBundleIDCapabilityResource_importBareID` | Net zero | Same Bundle ID + Push Notifications, imported by bare capability ID. | Same as above. `bundle_id` is recovered from the capability ID, which Apple composes as `<bundleID>_<TYPE>`, and confirmed against the parent before it is written, so the import is complete rather than partial. | Passed 2026-11-29 (0.13.0, local) |
-| `TestAccBundleIDCapabilityResource_settings` | Net zero | Same Bundle ID + Data Protection, flipping the level from *Complete Protection* to *Protected Until First User Auth* in place. | The App ID's *Data Protection* capability shows a changed protection level mid-run. | Passed 2026-11-29 (0.13.0, local) |
-| `TestAccBundleIDCapabilityResource_requiresReplace` | Net zero | Same Bundle ID; Push Notifications replaced by HealthKit. | The capability tick moves from *Push Notifications* to *HealthKit*. | Passed 2026-11-29 (0.13.0, local) |
-| `TestAccBundleIDCapabilityResource_validation` | Plan-only | Nothing. | No change. | Passed 2026-11-29 (0.13.0, local) |
-| `TestAccBundleIDCapabilitiesDataSource_basic` | Net zero | `com.test.terraform-capability-ds` + Push Notifications + HealthKit; reads back via four data sources. | An App ID with two capabilities ticked, then deleted. | Passed 2026-11-29 (0.13.0, local) |
-| `TestAccBundleIDCapabilitiesDataSource_validation` | Plan-only | Nothing. | No change. | Passed 2026-11-29 (0.13.0, local) |
+| `TestAccBundleIDCapabilityResource_basic` | Net zero | `com.test.terraform-capability` + Push Notifications; then imports it as `<bundle>/<capability>`. | An App ID appears with *Push Notifications* ticked, then both are deleted. | Passed 2026-11-30 (main after 0.13.0, CI) |
+| `TestAccBundleIDCapabilityResource_importBareID` | Net zero | Same Bundle ID + Push Notifications, imported by bare capability ID. | Same as above. `bundle_id` is recovered from the capability ID, which Apple composes as `<bundleID>_<TYPE>`, and confirmed against the parent before it is written, so the import is complete rather than partial. | Passed 2026-11-30 (main after 0.13.0, CI) |
+| `TestAccBundleIDCapabilityResource_settings` | Net zero | Same Bundle ID + Data Protection, flipping the level from *Complete Protection* to *Protected Until First User Auth* in place. | The App ID's *Data Protection* capability shows a changed protection level mid-run. | Passed 2026-11-30 (main after 0.13.0, CI) |
+| `TestAccBundleIDCapabilityResource_requiresReplace` | Net zero | Same Bundle ID; Push Notifications replaced by HealthKit. | The capability tick moves from *Push Notifications* to *HealthKit*. | Passed 2026-11-30 (main after 0.13.0, CI) |
+| `TestAccBundleIDCapabilityResource_validation` | Plan-only | Nothing. | No change. | Passed 2026-11-30 (main after 0.13.0, CI) |
+| `TestAccBundleIDCapabilitiesDataSource_basic` | Net zero | `com.test.terraform-capability-ds` + Push Notifications + HealthKit; reads back via four data sources. | An App ID with two capabilities ticked, then deleted. | Passed 2026-11-30 (main after 0.13.0, CI) |
+| `TestAccBundleIDCapabilitiesDataSource_validation` | Plan-only | Nothing. | No change. | Passed 2026-11-30 (main after 0.13.0, CI) |
 
 Two things about capabilities are worth knowing before reading a failure here.
 Apple exposes no `GET` for a single capability — it answers 403 `does not allow
@@ -272,30 +272,30 @@ convention differs here.
 
 | Test | Residue | Creates at Apple | What you see in the portal | Last live run |
 |---|---|---|---|---|
-| `TestAccSubscriptionGroupResource_basic` | Net zero | A subscription group under the test app, renamed once, then imported as `<app>/<group>`. | A group appears under *Subscriptions*, its reference name changes, then it is deleted. | Passed 2026-11-28 (CI) |
-| `TestAccSubscriptionGroupResource_importRejectsBareID` | Net zero | One group; then attempts a bare-ID import and expects it to be refused. | A group appears and is deleted. The failed import changes nothing. | Passed 2026-11-28 (CI) |
-| `TestAccSubscriptionGroupLocalizationResource_basic` | Net zero | A group plus one `en-US` group localization; renames it, adds a `custom_app_name`, then imports it both by bare ID and as `<group>/<localization>`. | A group appears with a customer-facing display name, which changes, then both are deleted. | Passed 2026-11-29 (0.13.0, local) |
-| `TestAccSubscriptionGroupLocalizationResource_requiresReplace` | Net zero | A group plus a group localization, replaced by one for a different locale (`en-US` → `en-GB`). | One localization appears, is destroyed and replaced by another under a second locale. | Passed 2026-11-29 (0.13.0, local) |
-| `TestAccSubscriptionResource_basic` | Net zero | A group plus one subscription; renames it and changes its period from `ONE_MONTH` to `ONE_YEAR`; imports by bare ID. | A subscription appears inside the group showing *Missing Metadata*, its name and duration change, then both are deleted. | Passed 2026-11-28 (CI) |
-| `TestAccSubscriptionResource_completesMetadata` | Net zero | A group, a subscription, an `en-US` localization, a USA availability, and a USA price read from the price point catalogue. Imports all three children. | A subscription that leaves *Missing Metadata* once its name and price are set. All of it is then deleted. | Passed 2026-11-29 (0.13.0, local) |
-| `TestAccSubscriptionPriceScheduleResource_basic` | Net zero | A group, a subscription, a USA+GBR availability, and a price schedule carrying a USA price plus the GBR point Apple equalizes from it — written in a single `PATCH`. Imports by the subscription ID, then adds a future-dated USA increase, sent as its own `POST`, and removes it again. | A subscription priced in two storefronts at once, then in three with a scheduled change, then two again. All of it is then deleted. | Passed 2026-11-30 (main after 0.13.0, local) |
-| `TestAccSubscriptionIntroductoryOfferResource_basic` | Net zero | A group, a complete subscription (localization, USA availability and price), and a one-week USA free trial. Imports it as `<subscription>/<offer>`, then sets an `end_date` in place. | A subscription with a free trial under *Introductory Offers*, which gains an end date. All of it is then deleted. | Passed 2026-11-29 (0.13.0, local) |
-| `TestAccSubscriptionIntroductoryOfferResource_freeTrialRejectsPricePoint` | Plan-only | Nothing. | No change. | Passed 2026-11-29 (0.13.0, local) |
-| `TestAccSubscriptionIntroductoryOfferScheduleResource_basic` | Net zero | A group, a subscription priced in USA and GBR, and an offer schedule holding a USA free trial and a GBR pay-as-you-go offer, created in one `PATCH`. Imports by the subscription ID, then turns the GBR offer into pay-up-front. | Two introductory offers appear at once; the GBR one is deleted and replaced. All of it is then deleted. | Passed 2026-11-29 (0.13.0, local) |
-| `TestAccSubscriptionPromotionalOfferResource_basic` | Net zero | A group, a subscription available in USA and GBR, and a free-month promotional offer in USA with a random offer code. Imports it by offer ID and by `<subscription>/<offer_code>`, then adds GBR to its prices in place and lists it through `apple_subscription_promotional_offers`. | A subscription with a promotional offer under *Promotional Offers*, which gains a territory. All of it is then deleted. | Passed 2026-11-29 (0.13.0, local) |
-| `TestAccSubscriptionPromotionalOfferResource_paid` | Net zero | A group, a subscription available in USA and GBR, and a two-month pay-as-you-go promotional offer at 0.99 in USA and Apple's equivalent in GBR. Imports it, then moves both prices to the 1.99 equivalents in place. | A subscription with a paid promotional offer whose prices change. All of it is then deleted. | Passed 2026-11-29 (0.13.0, local) |
-| `TestAccSubscriptionPromotionalOfferResource_freeTrialRejectsPricePoint` | Plan-only | Nothing. | No change. | Not recorded |
-| `TestAccSubscriptionIntroductoryOffersDataSource_basic` | Net zero | The schedule test's configuration (a USA free trial and a GBR pay-as-you-go offer), then lists the offers three ways: all of them, GBR only (sent to Apple), and free trials only (applied in memory). | Two introductory offers appear and are read back. All of it is then deleted. | Passed 2026-11-29 (0.13.0, local) |
-| `TestAccSubscriptionReviewScreenshotResource_basic` | Net zero | A group, a subscription, and a generated 1290×2796 PNG uploaded as its App Store review screenshot; replaced by a second image of a different colour; imported by the subscription ID. | A review screenshot appears under the subscription, is swapped for another, then goes with the subscription. | Passed 2026-11-28 (CI) |
-| `TestAccSubscriptionResource_requiresReplace` | Net zero | A group plus a subscription, replaced by one with a different product ID. **Consumes two identifiers rather than one.** | One subscription appears, then is destroyed and replaced by another. | Passed 2026-11-28 (CI) |
-| `TestAccSubscriptionLocalizationResource_limits` | No calls | Nothing. Names and descriptions one character past Apple's 35 and 55 are refused at plan time, counted in characters rather than bytes. | No change. | Runs in every unit run; needs no credentials |
-| `TestAccSubscriptionResource_validation` | Plan-only | Nothing. | No change. | Passed 2026-11-28 (CI) |
-| `TestAccAppsDataSource_basic` | Read-only | Nothing — apps cannot be created by the API. | No change. | Passed 2026-11-28 (CI) |
-| `TestAccAppsDataSource_filtering` | Read-only | Nothing. | No change. | Passed 2026-11-28 (CI) |
-| `TestAccSubscriptionGroupsDataSource_basic` | Net zero | One group, read back through two data sources. | A group appears and is deleted. | Passed 2026-11-28 (CI) |
-| `TestAccSubscriptionsDataSource_basic` | Net zero | A group plus two subscriptions at group levels 1 and 2, read back through five data sources. | Two subscriptions appear in one group, then all are deleted. | Passed 2026-11-28 (CI) |
-| `TestAccSubscriptionPricePointsDataSource_basic` | Net zero | A group plus one subscription; reads Apple's price catalogue for USA and for USA+GBR. | A subscription appears and is deleted. The catalogue is read-only. | Passed 2026-11-28 (CI) |
-| `TestAccSubscriptionPricePointEqualizationsDataSource_basic` | Net zero | A group plus one subscription; reads the USA 9.99 price point, then the points Apple equalizes from it — once for every territory and once narrowed to GBR+EGY. | A subscription appears and is deleted. Nothing is priced: the equalization is a read of Apple's price matrix, not a price record. | Passed 2026-11-28 (CI) |
+| `TestAccSubscriptionGroupResource_basic` | Net zero | A subscription group under the test app, renamed once, then imported as `<app>/<group>`. | A group appears under *Subscriptions*, its reference name changes, then it is deleted. | Passed 2026-11-30 (main after 0.13.0, CI) |
+| `TestAccSubscriptionGroupResource_importRejectsBareID` | Net zero | One group; then attempts a bare-ID import and expects it to be refused. | A group appears and is deleted. The failed import changes nothing. | Passed 2026-11-30 (main after 0.13.0, CI) |
+| `TestAccSubscriptionGroupLocalizationResource_basic` | Net zero | A group plus one `en-US` group localization; renames it, adds a `custom_app_name`, then imports it both by bare ID and as `<group>/<localization>`. | A group appears with a customer-facing display name, which changes, then both are deleted. | Passed 2026-11-30 (main after 0.13.0, CI) |
+| `TestAccSubscriptionGroupLocalizationResource_requiresReplace` | Net zero | A group plus a group localization, replaced by one for a different locale (`en-US` → `en-GB`). | One localization appears, is destroyed and replaced by another under a second locale. | Passed 2026-11-30 (main after 0.13.0, CI) |
+| `TestAccSubscriptionResource_basic` | Net zero | A group plus one subscription; renames it and changes its period from `ONE_MONTH` to `ONE_YEAR`; imports by bare ID. | A subscription appears inside the group showing *Missing Metadata*, its name and duration change, then both are deleted. | Passed 2026-11-30 (main after 0.13.0, CI) |
+| `TestAccSubscriptionResource_completesMetadata` | Net zero | A group, a subscription, an `en-US` localization, a USA availability, and a USA price read from the price point catalogue. Imports all three children. | A subscription that leaves *Missing Metadata* once its name and price are set. All of it is then deleted. | Passed 2026-11-30 (main after 0.13.0, CI) |
+| `TestAccSubscriptionPriceScheduleResource_basic` | Net zero | A group, a subscription, a USA+GBR availability, and a price schedule carrying a USA price plus the GBR point Apple equalizes from it — written in a single `PATCH`. Imports by the subscription ID, then adds a future-dated USA increase, sent as its own `POST`, and removes it again. | A subscription priced in two storefronts at once, then in three with a scheduled change, then two again. All of it is then deleted. | Passed 2026-11-30 (main after 0.13.0, CI) |
+| `TestAccSubscriptionIntroductoryOfferResource_basic` | Net zero | A group, a complete subscription (localization, USA availability and price), and a one-week USA free trial. Imports it as `<subscription>/<offer>`, then sets an `end_date` in place. | A subscription with a free trial under *Introductory Offers*, which gains an end date. All of it is then deleted. | Passed 2026-11-30 (main after 0.13.0, CI) |
+| `TestAccSubscriptionIntroductoryOfferResource_freeTrialRejectsPricePoint` | Plan-only | Nothing. | No change. | Passed 2026-11-30 (main after 0.13.0, CI) |
+| `TestAccSubscriptionIntroductoryOfferScheduleResource_basic` | Net zero | A group, a subscription priced in USA and GBR, and an offer schedule holding a USA free trial and a GBR pay-as-you-go offer, created in one `PATCH`. Imports by the subscription ID, then turns the GBR offer into pay-up-front. | Two introductory offers appear at once; the GBR one is deleted and replaced. All of it is then deleted. | Passed 2026-11-30 (main after 0.13.0, CI) |
+| `TestAccSubscriptionPromotionalOfferResource_basic` | Net zero | A group, a subscription available in USA and GBR, and a free-month promotional offer in USA with a random offer code. Imports it by offer ID and by `<subscription>/<offer_code>`, then adds GBR to its prices in place and lists it through `apple_subscription_promotional_offers`. | A subscription with a promotional offer under *Promotional Offers*, which gains a territory. All of it is then deleted. | Passed 2026-11-30 (main after 0.13.0, CI) |
+| `TestAccSubscriptionPromotionalOfferResource_paid` | Net zero | A group, a subscription available in USA and GBR, and a two-month pay-as-you-go promotional offer at 0.99 in USA and Apple's equivalent in GBR. Imports it, then moves both prices to the 1.99 equivalents in place. | A subscription with a paid promotional offer whose prices change. All of it is then deleted. | Passed 2026-11-30 (main after 0.13.0, CI) |
+| `TestAccSubscriptionPromotionalOfferResource_freeTrialRejectsPricePoint` | Plan-only | Nothing. | No change. | Passed 2026-11-30 (main after 0.13.0, CI) |
+| `TestAccSubscriptionIntroductoryOffersDataSource_basic` | Net zero | The schedule test's configuration (a USA free trial and a GBR pay-as-you-go offer), then lists the offers three ways: all of them, GBR only (sent to Apple), and free trials only (applied in memory). | Two introductory offers appear and are read back. All of it is then deleted. | Passed 2026-11-30 (main after 0.13.0, CI) |
+| `TestAccSubscriptionReviewScreenshotResource_basic` | Net zero | A group, a subscription, and a generated 1290×2796 PNG uploaded as its App Store review screenshot; replaced by a second image of a different colour; imported by the subscription ID. | A review screenshot appears under the subscription, is swapped for another, then goes with the subscription. | Passed 2026-11-30 (main after 0.13.0, CI) |
+| `TestAccSubscriptionResource_requiresReplace` | Net zero | A group plus a subscription, replaced by one with a different product ID. **Consumes two identifiers rather than one.** | One subscription appears, then is destroyed and replaced by another. | Passed 2026-11-30 (main after 0.13.0, CI) |
+| `TestAccSubscriptionLocalizationResource_limits` | No calls | Nothing. Names and descriptions one character past Apple's 35 and 55 are refused at plan time, counted in characters rather than bytes. | No change. | Passed 2026-11-30 (main after 0.13.0, CI) |
+| `TestAccSubscriptionResource_validation` | Plan-only | Nothing. | No change. | Passed 2026-11-30 (main after 0.13.0, CI) |
+| `TestAccAppsDataSource_basic` | Read-only | Nothing — apps cannot be created by the API. | No change. | Passed 2026-11-30 (main after 0.13.0, CI) |
+| `TestAccAppsDataSource_filtering` | Read-only | Nothing. | No change. | Passed 2026-11-30 (main after 0.13.0, CI) |
+| `TestAccSubscriptionGroupsDataSource_basic` | Net zero | One group, read back through two data sources. | A group appears and is deleted. | Passed 2026-11-30 (main after 0.13.0, CI) |
+| `TestAccSubscriptionsDataSource_basic` | Net zero | A group plus two subscriptions at group levels 1 and 2, read back through five data sources. | Two subscriptions appear in one group, then all are deleted. | Passed 2026-11-30 (main after 0.13.0, CI) |
+| `TestAccSubscriptionPricePointsDataSource_basic` | Net zero | A group plus one subscription; reads Apple's price catalogue for USA and for USA+GBR. | A subscription appears and is deleted. The catalogue is read-only. | Passed 2026-11-30 (main after 0.13.0, CI) |
+| `TestAccSubscriptionPricePointEqualizationsDataSource_basic` | Net zero | A group plus one subscription; reads the USA 9.99 price point, then the points Apple equalizes from it — once for every territory and once narrowed to GBR+EGY. | A subscription appears and is deleted. Nothing is priced: the equalization is a read of Apple's price matrix, not a price record. | Passed 2026-11-30 (main after 0.13.0, CI) |
 
 Three API shapes explain most failures here. Apple publishes **no top-level
 collection** for subscription groups, subscriptions or localizations — `GET
@@ -374,14 +374,14 @@ its price and availability with it, and both are visible in the portal.
 
 | Test | Residue | Creates at Apple | What you see in the portal | Last live run |
 |---|---|---|---|---|
-| `TestAccInAppPurchaseResource_basic` | Net zero | One non-consumable; renames it, turns on Family Sharing and adds a review note; imports as `<app>/<purchase>`. | A purchase appears showing *Missing Metadata*, its name changes, then it is deleted. | Passed 2026-11-28 (CI) |
-| `TestAccInAppPurchaseResource_importRejectsBareID` | Net zero | One non-consumable; then attempts a bare-ID import and expects it to be refused. | A purchase appears and is deleted. The failed import changes nothing. | Passed 2026-11-28 (CI) |
-| `TestAccInAppPurchaseResource_completesMetadata` | Net zero | A purchase, an `en-US` localization, a USA price read from the price point catalogue, and availability in USA only. Imports all three children. | A purchase with a name, a price and one territory, all of it then deleted. | Passed 2026-11-28 (CI) |
-| `TestAccInAppPurchaseReviewScreenshotResource_basic` | Net zero | One non-consumable and a generated 1290×2796 PNG uploaded as its App Store review screenshot; replaced by a second image; imported by the purchase ID. | A review screenshot appears under the purchase, is swapped for another, then goes with the purchase. | Passed 2026-11-28 (CI) |
-| `TestAccInAppPurchaseResource_validation` | Plan-only | Nothing. | No change. | Passed 2026-11-28 (CI) |
-| `TestAccInAppPurchasesDataSource_basic` | Net zero | Two purchases — one non-consumable, one consumable — read back through three data sources. | Two purchases appear and are deleted. | Passed 2026-11-28 (CI) |
-| `TestAccInAppPurchasePricePointsDataSource_basic` | Net zero | One purchase; reads Apple's price catalogue for USA and for USA+GBR. | A purchase appears and is deleted. The catalogue is read-only. | Passed 2026-11-28 (CI) |
-| `TestAccInAppPurchasePricePointEqualizationsDataSource_basic` | Net zero | One purchase; reads the USA 9.99 price point, then the points Apple equalizes from it — once for every territory and once narrowed to GBR+EGY. | A purchase appears and is deleted. Nothing is priced. | Passed 2026-11-28 (CI) |
+| `TestAccInAppPurchaseResource_basic` | Net zero | One non-consumable; renames it, turns on Family Sharing and adds a review note; imports as `<app>/<purchase>`. | A purchase appears showing *Missing Metadata*, its name changes, then it is deleted. | Passed 2026-11-30 (main after 0.13.0, CI) |
+| `TestAccInAppPurchaseResource_importRejectsBareID` | Net zero | One non-consumable; then attempts a bare-ID import and expects it to be refused. | A purchase appears and is deleted. The failed import changes nothing. | Passed 2026-11-30 (main after 0.13.0, CI) |
+| `TestAccInAppPurchaseResource_completesMetadata` | Net zero | A purchase, an `en-US` localization, a USA price read from the price point catalogue, and availability in USA only. Imports all three children. | A purchase with a name, a price and one territory, all of it then deleted. | Passed 2026-11-30 (main after 0.13.0, CI) |
+| `TestAccInAppPurchaseReviewScreenshotResource_basic` | Net zero | One non-consumable and a generated 1290×2796 PNG uploaded as its App Store review screenshot; replaced by a second image; imported by the purchase ID. | A review screenshot appears under the purchase, is swapped for another, then goes with the purchase. | Passed 2026-11-30 (main after 0.13.0, CI) |
+| `TestAccInAppPurchaseResource_validation` | Plan-only | Nothing. | No change. | Passed 2026-11-30 (main after 0.13.0, CI) |
+| `TestAccInAppPurchasesDataSource_basic` | Net zero | Two purchases — one non-consumable, one consumable — read back through three data sources. | Two purchases appear and are deleted. | Passed 2026-11-30 (main after 0.13.0, CI) |
+| `TestAccInAppPurchasePricePointsDataSource_basic` | Net zero | One purchase; reads Apple's price catalogue for USA and for USA+GBR. | A purchase appears and is deleted. The catalogue is read-only. | Passed 2026-11-30 (main after 0.13.0, CI) |
+| `TestAccInAppPurchasePricePointEqualizationsDataSource_basic` | Net zero | One purchase; reads the USA 9.99 price point, then the points Apple equalizes from it — once for every territory and once narrowed to GBR+EGY. | A purchase appears and is deleted. Nothing is priced. | Passed 2026-11-30 (main after 0.13.0, CI) |
 
 Three API shapes explain most failures here, and they are not the subscription
 ones. The purchase record has **no app relationship at all**, so nothing can be
@@ -434,23 +434,23 @@ again. It attaches and then detaches; the build itself is never modified.
 
 | Test | Residue | Creates at Apple | What you see in the portal | Last live run |
 |---|---|---|---|---|
-| `TestAccAppSettingsResource_contentRights` | **Leaves the declaration set** | Nothing. Patches the app record's content rights declaration, then flips it to `USES_THIRD_PARTY_CONTENT`, then imports. | App Information > Content Rights changes twice and stays at the second value. | Passed 2026-11-30 (main after 0.13.0, local) |
-| `TestAccAppInfoResource_categories` | **Leaves the categories set** | Nothing. Sets Finance + Productivity, then Productivity alone, then imports. | App Information > Category changes twice; the secondary category ends up cleared. | Passed 2026-11-28 (CI) |
-| `TestAccAppInfoLocalizationResource_basic` | **Leaves the name and subtitle set** | An `en-US` app info localization if one did not exist. Sets the name to `TF Acceptance App` once and varies the subtitle. | The app's displayed name and subtitle change. The name is fixed, so a second run does not rename it again. | Passed 2026-11-28 (CI) |
-| `TestAccAgeRatingDeclarationResource_basic` | **Leaves the answers set** | Nothing. Answers the questionnaire, then raises cartoon violence to `INFREQUENT_OR_MILD`, then imports. | App Information > Age Rating changes, and Apple recomputes the rating from it. | Passed 2026-11-28 (CI) |
+| `TestAccAppSettingsResource_contentRights` | **Leaves the declaration set** | Nothing. Patches the app record's content rights declaration, then flips it to `USES_THIRD_PARTY_CONTENT`, then imports. | App Information > Content Rights changes twice and stays at the second value. | Passed 2026-11-30 (main after 0.13.0, CI) |
+| `TestAccAppInfoResource_categories` | **Leaves the categories set** | Nothing. Sets Finance + Productivity, then Productivity alone, then imports. | App Information > Category changes twice; the secondary category ends up cleared. | Passed 2026-11-30 (main after 0.13.0, CI) |
+| `TestAccAppInfoLocalizationResource_basic` | **Leaves the name and subtitle set** | An `en-US` app info localization if one did not exist. Sets the name to `TF Acceptance App` once and varies the subtitle. | The app's displayed name and subtitle change. The name is fixed, so a second run does not rename it again. | Passed 2026-11-30 (main after 0.13.0, CI) |
+| `TestAccAgeRatingDeclarationResource_basic` | **Leaves the answers set** | Nothing. Answers the questionnaire, then raises cartoon violence to `INFREQUENT_OR_MILD`, then imports. | App Information > Age Rating changes, and Apple recomputes the rating from it. | Passed 2026-11-30 (main after 0.13.0, CI) |
 | `TestAccAppStoreVersionResource_basic` | Net zero | One iOS version at `99.x.y`; updates its copyright and release type; imports. | A version appears under the app, then is deleted. | **Blocked** on the test app. Used in production instead: fenn-money's releases 1.0.0 to 1.3.0 (provider up to 0.9.0) |
 | `TestAccAppStoreVersionResource_build` | Net zero — opt-in | One iOS version named after the build's train; attaches the build named by `APPLE_TEST_BUILD_NUMBER`, then detaches it by removing the attribute. | A version appears with a build attached, loses it, then is deleted. The build itself is untouched. | Not run: needs the `APPLE_TEST_BUILD_*` variables |
 | `TestAccAppStoreVersionLocalizationResource_basic` | Net zero | A version plus its `en-US` product page; changes the keyword list from three to two. | A version with a description and keywords appears, then is deleted. | **Blocked** on the test app. Used in production instead: fenn-money's releases 1.0.0 to 1.3.0 (provider up to 0.9.0) |
-| `TestAccAppStoreVersionLocalizationResource_keywordsTooLong` | Plan-only | Nothing. Twelve keywords that join past 100 characters are refused at plan time. | No change. | Passed 2026-11-28 (CI) |
+| `TestAccAppStoreVersionLocalizationResource_keywordsTooLong` | Plan-only | Nothing. Twelve keywords that join past 100 characters are refused at plan time. | No change. | Passed 2026-11-30 (main after 0.13.0, CI) |
 | `TestAccAppStoreReviewDetailResource_basic` | Net zero | A version plus its review contact and notes; updates the notes; imports. | App Review Information appears under the version, then goes with it. | **Blocked** on the test app. Used in production instead: fenn-money's releases 1.0.0 to 1.3.0 (provider up to 0.9.0) |
 | `TestAccPhasedReleaseResource_basic` | Net zero | A version with phased release turned on (`INACTIVE`, since it is never submitted); imports by the version ID; then removes the resource, which deletes the phased release at Apple. | *Phased Release for Automatic Updates* is selected on the version, then cleared, then the version is deleted. | **Blocked** on the test app. To be covered by fenn-money's next release |
 | `TestAccAppScreenshotSetResource_basic` | Net zero | A version, its `en-US` localization, and an `APP_IPHONE_67` screenshot set of two generated 1290×2796 PNGs; swaps their order (checking nothing is uploaded again), replaces the second with a third image; imports by set ID. | Two iPhone 6.7" screenshots appear under the version, change order, one is replaced, then all of it goes with the version. | **Blocked** on the test app. Used in production instead: fenn-money's releases 1.0.0 to 1.3.0 (provider up to 0.9.0) |
 | `TestAccAppPriceScheduleResource_basic` | **Leaves the app priced** — opt-in | A price schedule at the USA zero price point. | Pricing and Availability shows the app as free. There is no way to undo this. | Not run: needs `APPLE_TEST_ALLOW_APP_PRICING` |
 | `TestAccAppAvailabilityResource_basic` | **Leaves availability set** — opt-in | Availability in USA + GBR, then USA + GBR + DEU. | Pricing and Availability lists three storefronts. There is no way to undo this. | Not run: needs `APPLE_TEST_ALLOW_APP_PRICING` |
-| `TestAccAppCategoriesDataSource_basic` | Net zero | Nothing — and needs no app, only credentials. Reads Apple's category catalogue. | No change. | Passed 2026-11-28 (CI) |
-| `TestAccAppPricePointsDataSource_basic` | Net zero | Nothing. Reads the app's price catalogue for USA. | No change. | Passed 2026-11-30 (main after 0.13.0, local) |
-| `TestAccAppPricePointEqualizationsDataSource_basic` | Net zero | Nothing. Reads the USA 0.99 app price point and the points Apple equalizes from it, unfiltered and narrowed to GBR+EGY. | No change. | Passed 2026-11-28 (CI) |
-| `TestAccAppStoreVersionsDataSource_basic` | Net zero | Nothing. Lists the app's iOS versions. | No change. | Passed 2026-11-28 (CI) |
+| `TestAccAppCategoriesDataSource_basic` | Net zero | Nothing — and needs no app, only credentials. Reads Apple's category catalogue. | No change. | Passed 2026-11-30 (main after 0.13.0, CI) |
+| `TestAccAppPricePointsDataSource_basic` | Net zero | Nothing. Reads the app's price catalogue for USA. | No change. | Passed 2026-11-30 (main after 0.13.0, CI) |
+| `TestAccAppPricePointEqualizationsDataSource_basic` | Net zero | Nothing. Reads the USA 0.99 app price point and the points Apple equalizes from it, unfiltered and narrowed to GBR+EGY. | No change. | Passed 2026-11-30 (main after 0.13.0, CI) |
+| `TestAccAppStoreVersionsDataSource_basic` | Net zero | Nothing. Lists the app's iOS versions. | No change. | Passed 2026-11-30 (main after 0.13.0, CI) |
 
 The version tests are the only ones here that create a deletable record, and
 only while it is still being prepared: a version that reached review cannot be
@@ -510,14 +510,14 @@ the record stays under TestFlight > Testers afterwards.
 
 | Test | Residue | Creates at Apple | What you see in the portal | Last live run |
 |---|---|---|---|---|
-| `TestAccBetaGroupResource_basic` | Net zero | One external beta group with a randomised name and no testers; renames it and turns feedback off; imports by bare ID. | A group appears under TestFlight > Groups, is renamed, then is deleted. | Passed 2026-11-28 (CI) |
-| `TestAccBetaGroupResource_internal` | Net zero | One internal beta group with `has_access_to_all_builds`; imports by bare ID. | An internal group appears under TestFlight > Testers, then is deleted. | Passed 2026-11-28 (CI) |
-| `TestAccBetaGroupResource_publicLinkOnInternal` | Plan-only | Nothing. A public link on an internal group is refused at plan time. | No change. | Passed 2026-11-28 (CI) |
+| `TestAccBetaGroupResource_basic` | Net zero | One external beta group with a randomised name and no testers; renames it and turns feedback off; imports by bare ID. | A group appears under TestFlight > Groups, is renamed, then is deleted. | Passed 2026-11-30 (main after 0.13.0, CI) |
+| `TestAccBetaGroupResource_internal` | Net zero | One internal beta group with `has_access_to_all_builds`; imports by bare ID. | An internal group appears under TestFlight > Testers, then is deleted. | Passed 2026-11-30 (main after 0.13.0, CI) |
+| `TestAccBetaGroupResource_publicLinkOnInternal` | Plan-only | Nothing. A public link on an internal group is refused at plan time. | No change. | Passed 2026-11-30 (main after 0.13.0, CI) |
 | `TestAccBetaTesterResource_basic` | **Leaves the tester record** — opt-in | One external group with a randomised name, plus a membership for `APPLE_TEST_BETA_TESTER_EMAIL`; imports by `<group_id>/<email>`. Apple emails that address an invitation. | A tester appears in the group under TestFlight > Testers and Groups, then the group and the membership go — the tester stays in the account's tester list. | Not run: needs `APPLE_TEST_BETA_TESTER_EMAIL` |
-| `TestAccBetaAppLocalizationResource_basic` | Net zero | A `de-DE` TestFlight page description, feedback email and marketing URL; updates the description; imports. | TestFlight > Test Information gains a German entry, then loses it. | Passed 2026-11-28 (CI) |
+| `TestAccBetaAppLocalizationResource_basic` | Net zero | A `de-DE` TestFlight page description, feedback email and marketing URL; updates the description; imports. | TestFlight > Test Information gains a German entry, then loses it. | Passed 2026-11-30 (main after 0.13.0, CI) |
 | `TestAccBetaBuildLocalizationResource_basic` | Net zero — opt-in | A `de-DE` "What to Test" note on the build named by `APPLE_TEST_BUILD_NUMBER`; updates it; imports by the composite ID. | The build's What to Test gains a German entry, then loses it. The build itself is untouched. | Not run: needs a build whose German note it may delete. fenn-money's pipelines write a note on every build through the same API calls |
 | `TestAccBetaGroupBuildResource_basic` | Net zero — opt-in | One internal group with a randomised name, no testers and no access to all builds, given the build named by `APPLE_TEST_BUILD_NUMBER`; imports by `<group_id>/<pre_release_version>/<build_number>`. Nobody is notified: the group holds no testers. | A group appears under TestFlight with the build in it, then the build comes off and the group is deleted. The build itself is untouched. | Passed 2026-11-30 (main after 0.13.0, local), on a Fenn Staging build |
-| `TestAccBetaAppReviewDetailResource_basic` | **Leaves the beta review contact set** | Nothing. Apple publishes no `POST` and no `DELETE` for the record, so this patches what is already there and `destroy` only drops state. | TestFlight > Test Information > Beta App Review Information shows the test's contact details and notes, permanently. | Passed 2026-11-28 (CI) |
+| `TestAccBetaAppReviewDetailResource_basic` | **Leaves the beta review contact set** | Nothing. Apple publishes no `POST` and no `DELETE` for the record, so this patches what is already there and `destroy` only drops state. | TestFlight > Test Information > Beta App Review Information shows the test's contact details and notes, permanently. | Passed 2026-11-30 (main after 0.13.0, CI) |
 
 An interrupted run leaves at most a beta group or two, deletable in TestFlight >
 Groups, and possibly a `de-DE` entry under Test Information. Neither blocks a
@@ -555,7 +555,7 @@ starts no build and uses no compute hours.
 | Test | Residue | Creates at Apple | What you see in the portal | Last live run |
 |---|---|---|---|---|
 | `TestAccCiWorkflowResource_basic` | Net zero — opt-in | One disabled, manual-only workflow; updates its description; imports by ID. No builds are started. | A workflow named `Terraform Disposable …` appears under Xcode Cloud, then is deleted. | Passed 2026-11-30 (main after 0.13.0, local), on fenn-money's staging product |
-| `TestAccCiDataSources` | No writes | Nothing. Lists products, repositories, Xcode versions and macOS versions. Needs only credentials. | No change. | Passed 2026-11-30 (main after 0.13.0, local) |
+| `TestAccCiDataSources` | No writes | Nothing. Lists products, repositories, Xcode versions and macOS versions. Needs only credentials. | No change. | Passed 2026-11-30 (main after 0.13.0, CI) |
 
 An interrupted run can leave a disabled workflow to delete in Xcode Cloud.
 Apple may retain deleted workflows when read by ID, so the destroy check uses
@@ -600,11 +600,11 @@ and an interrupted run would leave it open.
 
 | Test | Residue | Creates at Apple | What you see in the portal | Last live run |
 |---|---|---|---|---|
-| `TestAccUsersDataSource_basic` | No writes | Nothing. Lists the team and asserts it is not empty. | No change. | Passed 2026-11-28 (CI) |
-| `TestAccUsersDataSource_filtered` | No writes | Nothing. Reads the team three times with different filters. | No change. | Passed 2026-11-28 (CI) |
-| `TestAccUserResource_notOnTheTeam` | No writes | Nothing. An address that is not a member is refused before any write, because Apple cannot create a user. | No change. | Passed 2026-11-28 (CI) |
-| `TestAccUserInvitationResource_accountHolderRole` | Plan-only | Nothing. `ACCOUNT_HOLDER` is refused at plan time. | No change. | Passed 2026-11-28 (CI) |
-| `TestAccUserInvitationResource_conflictingVisibility` | Plan-only | Nothing. `all_apps_visible` with `visible_apps` is refused at plan time. | No change. | Passed 2026-11-28 (CI) |
+| `TestAccUsersDataSource_basic` | No writes | Nothing. Lists the team and asserts it is not empty. | No change. | Passed 2026-11-30 (main after 0.13.0, CI) |
+| `TestAccUsersDataSource_filtered` | No writes | Nothing. Reads the team three times with different filters. | No change. | Passed 2026-11-30 (main after 0.13.0, CI) |
+| `TestAccUserResource_notOnTheTeam` | No writes | Nothing. An address that is not a member is refused before any write, because Apple cannot create a user. | No change. | Passed 2026-11-30 (main after 0.13.0, CI) |
+| `TestAccUserInvitationResource_accountHolderRole` | Plan-only | Nothing. `ACCOUNT_HOLDER` is refused at plan time. | No change. | Passed 2026-11-30 (main after 0.13.0, CI) |
+| `TestAccUserInvitationResource_conflictingVisibility` | Plan-only | Nothing. `all_apps_visible` with `visible_apps` is refused at plan time. | No change. | Passed 2026-11-30 (main after 0.13.0, CI) |
 | `TestAccUserInvitationResource_basic` | Net zero — opt-in, **emails a person** | One pending invitation for `APPLE_TEST_USER_INVITE_EMAIL` with the `DEVELOPER` role; imports by the address; cancels it. | Users and Access > Users shows a pending invitation, then loses it. The address receives an invitation email that then stops working. | Not run: needs `APPLE_TEST_USER_INVITE_EMAIL` |
 | `TestAccUserResource_basic` | **Removes the member** — doubly opt-in | Nothing new. Changes `APPLE_TEST_USER_EMAIL`'s roles to `DEVELOPER`, then to `DEVELOPER` + `APP_MANAGER` with provisioning allowed; imports by the address; then **deletes them from the team**. | That member's roles change under Users and Access, then the member disappears. | Not run: needs `APPLE_TEST_USER_EMAIL` and `APPLE_TEST_ALLOW_USER_REMOVAL` |
 
@@ -617,13 +617,13 @@ Deletable. Apple rejects duplicates, so leftovers block re-runs.
 
 | Test | Residue | Creates at Apple | What you see in the portal | Last live run |
 |---|---|---|---|---|
-| `TestAccMerchantIDResource_basic` | Net zero | `merchant.com.test.terraform`, renamed "Terraform Test Merchant" → "Renamed Test Merchant". | A Merchant ID appears, its display name changes, then it is deleted. | Passed 2026-11-29 (0.13.0, local) |
-| `TestAccMerchantIDResource_importByAppleID` | Net zero | `merchant.com.test.terraform-import`. | One Merchant ID appears and is deleted. | Passed 2026-11-29 (0.13.0, local) |
-| `TestAccMerchantIDResource_requiresReplace` | Net zero | `merchant.com.test.terraform-before`, replaced by `…-after`. | Two Merchant IDs appear in sequence, both deleted. | Passed 2026-11-29 (0.13.0, local) |
-| `TestAccMerchantIDResource_validation` | Plan-only | Nothing. | No change. | Passed 2026-11-29 (0.13.0, local), once it expected the character-count message |
-| `TestAccMerchantIDsDataSource_basic` | Net zero | `merchant.com.test.terraform-ds`. | One Merchant ID appears and is deleted. | Passed 2026-11-29 (0.13.0, local) |
-| `TestAccMerchantIDsDataSource_filtering` | Net zero | `…terraform-ds-alpha` and `…terraform-ds-beta`. | Two Merchant IDs appear and are deleted. | Passed 2026-11-29 (0.13.0, local) |
-| `TestAccMerchantIDsDataSource_validation` | Plan-only | Nothing. | No change. | Passed 2026-11-29 (0.13.0, local) |
+| `TestAccMerchantIDResource_basic` | Net zero | `merchant.com.test.terraform`, renamed "Terraform Test Merchant" → "Renamed Test Merchant". | A Merchant ID appears, its display name changes, then it is deleted. | Passed 2026-11-30 (main after 0.13.0, CI) |
+| `TestAccMerchantIDResource_importByAppleID` | Net zero | `merchant.com.test.terraform-import`. | One Merchant ID appears and is deleted. | Passed 2026-11-30 (main after 0.13.0, CI) |
+| `TestAccMerchantIDResource_requiresReplace` | Net zero | `merchant.com.test.terraform-before`, replaced by `…-after`. | Two Merchant IDs appear in sequence, both deleted. | Passed 2026-11-30 (main after 0.13.0, CI) |
+| `TestAccMerchantIDResource_validation` | Plan-only | Nothing. | No change. | Passed 2026-11-30 (main after 0.13.0, CI) |
+| `TestAccMerchantIDsDataSource_basic` | Net zero | `merchant.com.test.terraform-ds`. | One Merchant ID appears and is deleted. | Passed 2026-11-30 (main after 0.13.0, CI) |
+| `TestAccMerchantIDsDataSource_filtering` | Net zero | `…terraform-ds-alpha` and `…terraform-ds-beta`. | Two Merchant IDs appear and are deleted. | Passed 2026-11-30 (main after 0.13.0, CI) |
+| `TestAccMerchantIDsDataSource_validation` | Plan-only | Nothing. | No change. | Passed 2026-11-30 (main after 0.13.0, CI) |
 
 ## Pass Type IDs
 
@@ -632,14 +632,14 @@ catch a Pass Type ID that survived at Apple — verify in the portal after a run
 
 | Test | Residue | Creates at Apple | What you see in the portal | Last live run |
 |---|---|---|---|---|
-| `TestAccPassTypeIDResource_basic` | Net zero | `pass.com.test.terraform-example`, renamed "Test Example Pass" → "Updated Example Pass". | A Pass Type ID appears, its name changes, then it is deleted. | Passed 2026-11-29 (0.13.0, local) |
-| `TestAccPassTypeIDResource_importByIdentifier` | Net zero | `pass.com.test.terraform-import`. | One Pass Type ID appears and is deleted. | Passed 2026-11-29 (0.13.0, local) |
-| `TestAccPassTypeIDResource_invalidIdentifier` | Plan-only | Nothing — identifier must start with `pass.`. | No change. | Passed 2026-11-29 (0.13.0, local) |
-| `TestAccPassTypeIDResource_invalidName` | Plan-only | Nothing. | No change. | Passed 2026-11-29 (0.13.0, local) |
-| `TestAccPassTypeIDsDataSource_basic` | Read-only | Nothing. Lists every Pass Type ID. | No change. | Passed 2026-11-29 (0.13.0, local) |
-| `TestAccPassTypeIDsDataSource_withFilters` | Read-only | Nothing. | No change. | Passed 2026-11-29 (0.13.0, local) |
-| `TestAccPassTypeIDsDataSource_withSorting` | Read-only | Nothing. | No change. | Passed 2026-11-29 (0.13.0, local) |
-| `TestAccPassTypeIDsDataSource_withLimit` | Read-only | Nothing. | No change. | Passed 2026-11-29 (0.13.0, local) |
+| `TestAccPassTypeIDResource_basic` | Net zero | `pass.com.test.terraform-example`, renamed "Test Example Pass" → "Updated Example Pass". | A Pass Type ID appears, its name changes, then it is deleted. | Passed 2026-11-30 (main after 0.13.0, CI) |
+| `TestAccPassTypeIDResource_importByIdentifier` | Net zero | `pass.com.test.terraform-import`. | One Pass Type ID appears and is deleted. | Passed 2026-11-30 (main after 0.13.0, CI) |
+| `TestAccPassTypeIDResource_invalidIdentifier` | Plan-only | Nothing — identifier must start with `pass.`. | No change. | Passed 2026-11-30 (main after 0.13.0, CI) |
+| `TestAccPassTypeIDResource_invalidName` | Plan-only | Nothing. | No change. | Passed 2026-11-30 (main after 0.13.0, CI) |
+| `TestAccPassTypeIDsDataSource_basic` | Read-only | Nothing. Lists every Pass Type ID. | No change. | Passed 2026-11-30 (main after 0.13.0, CI) |
+| `TestAccPassTypeIDsDataSource_withFilters` | Read-only | Nothing. | No change. | Passed 2026-11-30 (main after 0.13.0, CI) |
+| `TestAccPassTypeIDsDataSource_withSorting` | Read-only | Nothing. | No change. | Passed 2026-11-30 (main after 0.13.0, CI) |
+| `TestAccPassTypeIDsDataSource_withLimit` | Read-only | Nothing. | No change. | Passed 2026-11-30 (main after 0.13.0, CI) |
 
 ## Provisioning profiles
 
@@ -649,19 +649,19 @@ require devices, and devices are permanent.
 
 | Test | Residue | Creates at Apple | What you see in the portal | Last live run |
 |---|---|---|---|---|
-| `TestAccProfileResource_basic` | Slot, returned | `com.test.terraform-profile` + 1 distribution certificate + profile "Terraform Test Profile"; imported by ID and by name. | An App ID, a Distribution certificate and an *App Store* profile all appear, then all three are removed. | Passed 2026-11-28 (CI) |
-| `TestAccProfileResource_rename` | Slot, returned | Same trio; profile renamed "Terraform Rename Before" → "Terraform Rename After", which reissues it. | The first profile disappears and a second appears under the new name. Apple rejects `PATCH /v1/profiles` with 403 `does not allow 'UPDATE'`, so `name` is `RequiresReplace`. | Passed 2026-11-28 (CI) |
-| `TestAccProfileResource_requiresReplace` | Slot, returned | Two Bundle IDs (`…-first`, `…-second`) + 1 certificate; the profile is moved between them, forcing a recreate. | Two App IDs, one certificate, and a profile that is deleted and reissued against the second App ID. | Passed 2026-11-28 (CI) |
-| `TestAccProfileResource_validation` | Plan-only | Nothing. | No change. | Passed 2026-11-28 (CI) |
-| `TestAccProfilesDataSource_basic` | Slot, returned | `com.test.terraform-profile-ds` + 1 certificate + profile "Terraform DS Profile"; read back through five data sources. | An App ID, a Distribution certificate and a profile appear, then all are removed. | Passed 2026-11-28 (CI) |
-| `TestAccProfilesDataSource_validation` | Plan-only | Nothing. | No change. | Passed 2026-11-28 (CI) |
+| `TestAccProfileResource_basic` | Slot, returned | `com.test.terraform-profile` + 1 distribution certificate + profile "Terraform Test Profile"; imported by ID and by name. | An App ID, a Distribution certificate and an *App Store* profile all appear, then all three are removed. | Passed 2026-11-30 (main after 0.13.0, CI) |
+| `TestAccProfileResource_rename` | Slot, returned | Same trio; profile renamed "Terraform Rename Before" → "Terraform Rename After", which reissues it. | The first profile disappears and a second appears under the new name. Apple rejects `PATCH /v1/profiles` with 403 `does not allow 'UPDATE'`, so `name` is `RequiresReplace`. | Passed 2026-11-30 (main after 0.13.0, CI) |
+| `TestAccProfileResource_requiresReplace` | Slot, returned | Two Bundle IDs (`…-first`, `…-second`) + 1 certificate; the profile is moved between them, forcing a recreate. | Two App IDs, one certificate, and a profile that is deleted and reissued against the second App ID. | Passed 2026-11-30 (main after 0.13.0, CI) |
+| `TestAccProfileResource_validation` | Plan-only | Nothing. | No change. | Passed 2026-11-30 (main after 0.13.0, CI) |
+| `TestAccProfilesDataSource_basic` | Slot, returned | `com.test.terraform-profile-ds` + 1 certificate + profile "Terraform DS Profile"; read back through five data sources. | An App ID, a Distribution certificate and a profile appear, then all are removed. | Passed 2026-11-30 (main after 0.13.0, CI) |
+| `TestAccProfilesDataSource_validation` | Plan-only | Nothing. | No change. | Passed 2026-11-30 (main after 0.13.0, CI) |
 
 ## Provider
 
 | Test | Residue | Creates at Apple | What you see in the portal | Last live run |
 |---|---|---|---|---|
-| `TestAccProvider` | No calls | Applies an empty config. The JWT is minted locally; no request is sent. | No change. | Passed 2026-11-28 (CI) |
-| `TestAccProvider_ConfigurationValidation` | No calls | Nothing — three deliberately malformed credential sets, all rejected by validators before any request. Runs even without credentials. | No change. | Passed 2026-11-28 (CI) |
+| `TestAccProvider` | No calls | Applies an empty config. The JWT is minted locally; no request is sent. | No change. | Passed 2026-11-30 (main after 0.13.0, CI) |
+| `TestAccProvider_ConfigurationValidation` | No calls | Nothing — three deliberately malformed credential sets, all rejected by validators before any request. Runs even without credentials. | No change. | Passed 2026-11-30 (main after 0.13.0, CI) |
 
 ## Export
 
@@ -676,7 +676,7 @@ is left out with a note rather than failing.
 
 | Test | Residue | Creates at Apple | What you see in the portal | Last live run |
 |---|---|---|---|---|
-| `TestAccExport_firstPlanChangesNothing` | None | Nothing. Reads the team's Developer Portal records, the test app's listing, products and TestFlight setup, and the team's members, then plans. | No change. | Passed 2026-11-29 (0.13.0, local) |
+| `TestAccExport_firstPlanChangesNothing` | None | Nothing. Reads the team's Developer Portal records, the test app's listing, products and TestFlight setup, and the team's members, then plans. | No change. | Passed 2026-11-30 (main after 0.13.0, CI) |
 
 ## Upgrades
 
@@ -697,12 +697,12 @@ registered resource has no subtest and no recorded exemption. The exemptions are
 
 | Subtest (`TestAccUpgrade/…`) | Reuses the configuration of | Guard | Last live run |
 |---|---|---|---|
-| `bundleID`, `bundleIDCapability`, `merchantID`, `passTypeID`, `certificate`, `profile` | the `_basic` test of each (identifiers `com.test.terraform-upgrade`, `merchant.com.test.terraform-upgrade`, `pass.com.test.terraform-upgrade`; profile "Terraform Upgrade Profile") | Credentials | Passed: apply 2026-11-28 (CI, from 0.10.0), import 2026-11-29 (from 0.13.0) |
-| `appSettings`, `appInfo`, `appInfoLocalization`, `ageRatingDeclaration`, `betaAppReviewDetail` | the matching test under App listing metadata and TestFlight; each edits the app in place | `APPLE_TEST_APP_ID` | Passed: apply 2026-11-28 (CI, from 0.10.0), import 2026-11-29 (from 0.13.0) |
+| `bundleID`, `bundleIDCapability`, `merchantID`, `passTypeID`, `certificate`, `profile` | the `_basic` test of each (identifiers `com.test.terraform-upgrade`, `merchant.com.test.terraform-upgrade`, `pass.com.test.terraform-upgrade`; profile "Terraform Upgrade Profile") | Credentials | Passed 2026-11-30 (CI, from 0.13.0), apply and import |
+| `appSettings`, `appInfo`, `appInfoLocalization`, `ageRatingDeclaration`, `betaAppReviewDetail` | the matching test under App listing metadata and TestFlight; each edits the app in place | `APPLE_TEST_APP_ID` | Passed 2026-11-30 (CI, from 0.13.0), apply and import |
 | `appStoreVersion`, `appStoreVersionLocalization`, `appStoreReviewDetail`, `appScreenshotSet`, `phasedRelease` (from 0.12.0) | the matching version tests; each creates and deletes a `99.x.y` version | `APPLE_TEST_APP_ID` | **Blocked** on the test app. fenn-money's releases cover the resources |
-| `subscriptionGroupLocalization`, `subscriptionComplete`, `subscriptionPriceSchedule`, `subscriptionIntroductoryOffer`, `subscriptionIntroductoryOfferSchedule`, `subscriptionPromotionalOffer` (from 0.13.0), `subscriptionReviewScreenshot` | the matching subscription tests, with random product IDs | `APPLE_TEST_APP_ID` | Passed: apply 2026-11-28 (CI, from 0.10.0), import 2026-11-29 (from 0.13.0). `subscriptionPromotionalOffer`: import only |
-| `inAppPurchaseComplete`, `inAppPurchaseReviewScreenshot` | the matching in-app purchase tests, with random product IDs | `APPLE_TEST_APP_ID` | Passed: apply 2026-11-28 (CI, from 0.10.0), import 2026-11-29 (from 0.13.0) |
-| `betaGroupExternal`, `betaGroupInternal`, `betaAppLocalization` | the matching TestFlight tests | `APPLE_TEST_APP_ID` | Passed: apply 2026-11-28 (CI, from 0.10.0), import 2026-11-29 (from 0.13.0) |
+| `subscriptionGroupLocalization`, `subscriptionComplete`, `subscriptionPriceSchedule`, `subscriptionIntroductoryOffer`, `subscriptionIntroductoryOfferSchedule`, `subscriptionPromotionalOffer` (from 0.13.0), `subscriptionReviewScreenshot` | the matching subscription tests, with random product IDs | `APPLE_TEST_APP_ID` | Passed 2026-11-30 (CI, from 0.13.0), apply and import |
+| `inAppPurchaseComplete`, `inAppPurchaseReviewScreenshot` | the matching in-app purchase tests, with random product IDs | `APPLE_TEST_APP_ID` | Passed 2026-11-30 (CI, from 0.13.0), apply and import |
+| `betaGroupExternal`, `betaGroupInternal`, `betaAppLocalization` | the matching TestFlight tests | `APPLE_TEST_APP_ID` | Passed 2026-11-30 (CI, from 0.13.0), apply and import |
 | `appStoreVersionBuild`, `betaBuildLocalization`, `betaGroupBuild` | the build tests | the build variables (step 5) | Not run |
 | `appPriceSchedule`, `appAvailability` | the app pricing tests; the change cannot be undone | `APPLE_TEST_ALLOW_APP_PRICING` (step 4) | Not run |
 | `betaTester` | `TestAccBetaTesterResource_basic`; sends a TestFlight invitation | `APPLE_TEST_BETA_TESTER_EMAIL` (step 6) | Not run |
