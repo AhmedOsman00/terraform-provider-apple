@@ -682,6 +682,16 @@ cross-variable validation.
     notice Apple needs. A new price point needs a territory to be posted to,
     from `territory_id` or from a price Apple already lists at it; otherwise
     the write fails before sending anything.
+  - **Before approval, a dated price is not in the `PATCH`.** Apple refuses
+    the whole `PATCH` with the 409 about "processing the pricing information"
+    when any price in it has a `startDate`, even on the first write, and
+    accepts the same price as its own dated `POST /v1/subscriptionPrices` once
+    an initial price exists (live API, 2026-11-30). So `writeInitialPrices`
+    sends only the undated prices in the `PATCH`, reads the prices back, and
+    `planScheduledPrices` decides the rest: a scheduled price the plan does not
+    name is deleted, and a dated one not already scheduled is posted. It
+    matches on territory, price point and start date, so moving a date
+    replaces the price. Do not put dated prices back into the `PATCH`.
   - Before approval a write **replaces the subscription's manual price set**,
     so do not point this and `apple_subscription_price` at the same
     subscription — a price only the other resource knows about would come off
