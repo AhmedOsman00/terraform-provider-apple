@@ -531,4 +531,6 @@ regular expression matched as a substring on `apple_devices`,
 
 - [Code Signing](./code-signing.md) — the `fastlane match` replacement, and how to
   distribute signing material to people and CI.
+- [Troubleshooting](./troubleshooting.md) — Apple's error messages, what causes
+  them, and how to fix them.
 - The per-resource pages in the sidebar, each with a runnable example.
