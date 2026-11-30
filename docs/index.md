@@ -26,6 +26,10 @@ changes, and a change made by hand in App Store Connect shows up as drift.
   the import ID for every resource.
 - [Code Signing](./guides/code-signing.md): replaces `fastlane match`. The
   signing key stays on your machine, so nothing Terraform stores is secret.
+- [App Store Listing](./guides/app-store-listing.md): replaces `fastlane
+  deliver` or an EAS store config: the product page, screenshots, age rating,
+  review details, price and storefronts, including reading `deliver`'s
+  metadata files as they are.
 - [Releasing an App](./guides/releasing.md): one App Store release from start
   to finish, with the provider holding the listing and the `apple` CLI doing
   the uploads and submission.
