@@ -389,7 +389,7 @@ Problems:
 
 Plan:
 
-- [ ] `templates/index.md.tmpl`: what it manages, what it deliberately doesn't
+- [x] `templates/index.md.tmpl`: what it manages, what it deliberately doesn't
       (no `apple_app`, App Privacy, submission as an event), and a map of
       guides.
 - [ ] Guides organised by job: Getting started · Code signing (match replacement) ·
