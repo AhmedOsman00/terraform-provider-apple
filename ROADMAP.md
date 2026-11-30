@@ -194,13 +194,12 @@ invitations; `app` = listing.
       fixes shipped in 0.11.0 without a passing run since
       (`TestAccAppPricePointsDataSource_basic`,
       `TestAccAppSettingsResource_contentRights`,
-      `TestAccCertificateResource_basic`), and one still open, below.
-- [ ] Fix `TestAccSubscriptionPriceScheduleResource_basic`, which fails at
-      step 3 (CI, 2026-11-28). Adding a future-dated USA price to an unapproved
-      subscription gets the 409 "An error occurred while processing the pricing
-      information". The subscription has an availability, so the cause is
-      something else.
-- [ ] Re-run the three tests fixed in 0.11.0 to confirm the fixes.
+      `TestAccCertificateResource_basic`), and one open failure, fixed below.
+- [x] Fix `TestAccSubscriptionPriceScheduleResource_basic` (2026-11-30). Before
+      approval Apple refuses the initial-price `PATCH` when any price in it is
+      dated, and accepts a dated price as its own `POST` once an initial price
+      exists. The resource now sends dated prices that way.
+- [x] Re-run the three tests fixed in 0.11.0 (2026-11-30): all passed.
 
 ## 4. Build what makes stability checkable
 

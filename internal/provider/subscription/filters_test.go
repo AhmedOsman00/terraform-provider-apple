@@ -1252,3 +1252,87 @@ func TestSortIntroductoryOffers(t *testing.T) {
 		})
 	}
 }
+
+func TestPlanScheduledPrices(t *testing.T) {
+	future := "2030-01-01"
+	later := "2030-06-01"
+	past := "2026-01-01"
+	dated := func(point, territory, start string) subscriptionSchedulePriceModel {
+		price := plannedPrice(point, territory)
+		price.StartDate = types.StringValue(start)
+		return price
+	}
+
+	tests := []struct {
+		name          string
+		dated         []subscriptionSchedulePriceModel
+		reported      []models.SubscriptionPrice
+		wantCreations []string // "territory:point@start"
+		wantDeletions []string
+		wantNoTerr    []string
+	}{
+		{
+			name:          "a dated price not yet at Apple is posted with its own date",
+			dated:         []subscriptionSchedulePriceModel{dated("usa-9", "USA", future)},
+			reported:      []models.SubscriptionPrice{reportedPrice("p1", "usa-8", "USA", nil, nil)},
+			wantCreations: []string{"USA:usa-9@2030-01-01"},
+		},
+		{
+			name:     "a dated price already scheduled is not sent again",
+			dated:    []subscriptionSchedulePriceModel{dated("usa-9", "USA", future)},
+			reported: []models.SubscriptionPrice{reportedPrice("p1", "usa-8", "USA", nil, nil), reportedPrice("p2", "usa-9", "USA", &future, nil)},
+		},
+		{
+			name:          "a scheduled price the plan dropped is deleted",
+			reported:      []models.SubscriptionPrice{reportedPrice("p1", "usa-8", "USA", nil, nil), reportedPrice("p2", "usa-9", "USA", &future, nil)},
+			wantDeletions: []string{"p2"},
+		},
+		{
+			name:          "moving the date replaces the scheduled price",
+			dated:         []subscriptionSchedulePriceModel{dated("usa-9", "USA", later)},
+			reported:      []models.SubscriptionPrice{reportedPrice("p2", "usa-9", "USA", &future, nil)},
+			wantCreations: []string{"USA:usa-9@2030-06-01"},
+			wantDeletions: []string{"p2"},
+		},
+		{
+			name:     "a price already in effect is not the dated plan's to delete",
+			reported: []models.SubscriptionPrice{reportedPrice("p1", "usa-8", "USA", &past, nil)},
+		},
+		{
+			name:     "a preserved record is left alone",
+			reported: []models.SubscriptionPrice{preservedPrice(reportedPrice("p1", "usa-8", "USA", &future, nil))},
+		},
+		{
+			name:          "the territory comes from Apple's prices when not configured",
+			dated:         []subscriptionSchedulePriceModel{dated("usa-8", "", future)},
+			reported:      []models.SubscriptionPrice{reportedPrice("p1", "usa-8", "USA", nil, nil)},
+			wantCreations: []string{"USA:usa-8@2030-01-01"},
+		},
+		{
+			name:       "a new price point with no territory cannot be posted",
+			dated:      []subscriptionSchedulePriceModel{dated("usa-9", "", future)},
+			reported:   []models.SubscriptionPrice{reportedPrice("p1", "usa-8", "USA", nil, nil)},
+			wantNoTerr: []string{"usa-9"},
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			changes := planScheduledPrices(tt.dated, tt.reported, priceChangeToday)
+
+			var creations []string
+			for _, c := range changes.Creations {
+				creations = append(creations, c.TerritoryID+":"+c.PricePointID+"@"+*c.StartDate)
+			}
+			if !slices.Equal(creations, tt.wantCreations) {
+				t.Errorf("creations = %v, want %v", creations, tt.wantCreations)
+			}
+			if !slices.Equal(changes.Deletions, tt.wantDeletions) {
+				t.Errorf("deletions = %v, want %v", changes.Deletions, tt.wantDeletions)
+			}
+			if !slices.Equal(changes.NoTerritory, tt.wantNoTerr) {
+				t.Errorf("no territory = %v, want %v", changes.NoTerritory, tt.wantNoTerr)
+			}
+		})
+	}
+}

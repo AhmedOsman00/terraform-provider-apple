@@ -392,16 +392,26 @@ func (r *subscriptionPriceScheduleResource) write(ctx context.Context, plan *sub
 	plan.ID = types.StringValue(subscriptionID)
 }
 
-// writeInitialPrices sends the whole price set in one PATCH.
+// writeInitialPrices writes the prices of a subscription that is not yet
+// approved.
+//
+// The undated prices go out in one PATCH, which replaces the subscription's
+// price set. Apple refuses that PATCH when any price in it is dated, so a
+// dated price is sent afterwards as its own POST, decided by
+// planScheduledPrices from what Apple lists once the PATCH has landed.
 func (r *subscriptionPriceScheduleResource) writeInitialPrices(ctx context.Context, plan *subscriptionPriceScheduleModel, state models.SubscriptionState, diags *diag.Diagnostics) {
 	subscriptionID := plan.SubscriptionID.ValueString()
 
 	prices := make([]apple.SubscriptionManualPrice, 0, len(plan.Prices))
+	var dated []subscriptionSchedulePriceModel
 	for _, price := range plan.Prices {
+		if stringOrNil(price.StartDate) != nil {
+			dated = append(dated, price)
+			continue
+		}
 		manual := apple.SubscriptionManualPrice{
 			PricePointID:         price.PricePointID.ValueString(),
 			TerritoryID:          price.TerritoryID.ValueString(),
-			StartDate:            stringOrNil(price.StartDate),
 			PreserveCurrentPrice: boolOrNil(price.PreserveCurrentPrice),
 		}
 		if planType := stringOrNil(price.PlanType); planType != nil {
@@ -412,12 +422,39 @@ func (r *subscriptionPriceScheduleResource) writeInitialPrices(ctx context.Conte
 		prices = append(prices, manual)
 	}
 
-	tflog.Debug(ctx, "Writing subscription price schedule", map[string]interface{}{"price_count": len(prices)})
+	tflog.Debug(ctx, "Writing subscription price schedule", map[string]interface{}{
+		"price_count":       len(prices),
+		"dated_price_count": len(dated),
+	})
 
 	if _, err := r.client.SetSubscriptionPrices(subscriptionID, prices, nil); err != nil {
 		addPriceWriteError(diags, subscriptionID, state, len(prices), err)
 		tflog.Error(ctx, "Failed to write subscription price schedule", map[string]interface{}{"error": err.Error()})
+		return
 	}
+
+	reported, err := r.client.GetSubscriptionPrices(subscriptionID)
+	if err != nil {
+		diags.AddError(
+			"Error Reading Subscription Prices",
+			fmt.Sprintf("Wrote the initial prices of subscription '%s' but could not read them back "+
+				"to schedule the dated ones: %s", subscriptionID, err.Error()),
+		)
+		return
+	}
+
+	changes := planScheduledPrices(dated, reported, now())
+	if len(changes.NoTerritory) > 0 {
+		diags.AddError(
+			"Price Has No Territory",
+			fmt.Sprintf("Subscription '%s' is not yet approved, so a dated price is posted on its own "+
+				"after the initial prices, and these price points have no territory_id: %s.\n\nSet "+
+				"territory_id on each of them.",
+				subscriptionID, strings.Join(changes.NoTerritory, ", ")),
+		)
+		return
+	}
+	r.sendPriceChanges(ctx, subscriptionID, state, changes, diags)
 }
 
 // writePriceChanges changes the prices of an approved subscription.
@@ -452,6 +489,26 @@ func (r *subscriptionPriceScheduleResource) writePriceChanges(ctx context.Contex
 		return
 	}
 
+	r.sendPriceChanges(ctx, subscriptionID, state, changes, diags)
+	if diags.HasError() {
+		return
+	}
+
+	if len(changes.Unmanaged) > 0 {
+		diags.AddWarning(
+			"Prices Left In Place",
+			fmt.Sprintf("Subscription '%s' has prices in territories the configuration does not name: %s.\n\n"+
+				"A live price cannot be withdrawn, so they were left as they are, and the next plan will "+
+				"show them again. Add them to prices, or narrow the subscription's "+
+				"apple_subscription_availability to stop selling there.",
+				subscriptionID, strings.Join(changes.Unmanaged, ", ")),
+		)
+	}
+}
+
+// sendPriceChanges deletes the scheduled prices changes names, then posts
+// each dated price it creates, stopping at the first failure.
+func (r *subscriptionPriceScheduleResource) sendPriceChanges(ctx context.Context, subscriptionID string, state models.SubscriptionState, changes priceChanges, diags *diag.Diagnostics) {
 	tflog.Debug(ctx, "Changing subscription prices", map[string]interface{}{
 		"deletions": len(changes.Deletions),
 		"creations": len(changes.Creations),
@@ -483,17 +540,6 @@ func (r *subscriptionPriceScheduleResource) writePriceChanges(ctx context.Contex
 			})
 			return
 		}
-	}
-
-	if len(changes.Unmanaged) > 0 {
-		diags.AddWarning(
-			"Prices Left In Place",
-			fmt.Sprintf("Subscription '%s' has prices in territories the configuration does not name: %s.\n\n"+
-				"A live price cannot be withdrawn, so they were left as they are, and the next plan will "+
-				"show them again. Add them to prices, or narrow the subscription's "+
-				"apple_subscription_availability to stop selling there.",
-				subscriptionID, strings.Join(changes.Unmanaged, ", ")),
-		)
 	}
 }
 

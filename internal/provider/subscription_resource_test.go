@@ -816,14 +816,25 @@ func TestAccSubscriptionPriceScheduleResource_basic(t *testing.T) {
 				ImportStateIdFunc: testAccSubscriptionParentID("apple_subscription_price_schedule.test"),
 				ImportStateCheck:  testAccCheckImportedPriceCount(2),
 			},
-			// Adding a price rewrites the whole set in place: the schedule is
-			// replaced wholesale on every write, so a scheduled increase is an
-			// entry in the same resource rather than a resource of its own.
+			// A scheduled increase is an entry in the same resource rather than
+			// a resource of its own. Before approval Apple refuses a dated
+			// price in the PATCH that sets the initial prices, so the write
+			// sends the undated ones there and posts the increase on its own.
 			{
 				Config: testAccSubscriptionPriceScheduleConfig(referenceName, productID, name, true),
 				Check: resource.ComposeAggregateTestCheckFunc(
 					resource.TestCheckResourceAttr("apple_subscription_price_schedule.test", "prices.#", "3"),
 					testAccCheckSubscriptionPriceCount("apple_subscription_price_schedule.test", 3),
+				),
+			},
+			// Dropping the increase deletes it at Apple. Before approval the
+			// dated price was its own POST rather than part of the PATCH, so
+			// the PATCH alone would not take it off.
+			{
+				Config: testAccSubscriptionPriceScheduleConfig(referenceName, productID, name, false),
+				Check: resource.ComposeAggregateTestCheckFunc(
+					resource.TestCheckResourceAttr("apple_subscription_price_schedule.test", "prices.#", "2"),
+					testAccCheckSubscriptionPriceCount("apple_subscription_price_schedule.test", 2),
 				),
 			},
 		},

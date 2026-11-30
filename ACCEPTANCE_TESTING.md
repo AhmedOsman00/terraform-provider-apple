@@ -20,7 +20,8 @@ Every table ends with a **Last live run** column: the newest recorded result of
 that test against the live API, copied from the test output. A row reads:
 
 - **Passed** with the date, the code that ran, and where. `0.13.0, local` is
-  that release's code under `make testacc-local`. `CI` is `acceptance.yml`, run
+  that release's code under `make testacc-local`; `main after 0.13.0` is
+  unreleased code. `CI` is `acceptance.yml`, run
   on `main` and on the branch of #53 between 0.10.0 and 0.11.0.
 - **Failed** when the last run failed and a fix has shipped since without a
   passing run to confirm it. **Failing** when no fix exists yet.
@@ -167,7 +168,7 @@ certificate you must revoke by hand.
 
 | Test | Residue | Creates at Apple | What you see in the portal | Last live run |
 |---|---|---|---|---|
-| `TestAccCertificateResource_basic` | Slot, returned | Issues 1 × `IOS_DEVELOPMENT`; imports it twice (by serial, by display name); revokes. | One Apple Development certificate mid-run, gone at the end. | **Failed** 2026-11-28 (CI): import by Apple's ID found nothing. Fixed in 0.11.0; no passing run recorded |
+| `TestAccCertificateResource_basic` | Slot, returned | Issues 1 × `IOS_DEVELOPMENT`; imports it twice (by serial, by display name); revokes. | One Apple Development certificate mid-run, gone at the end. | Passed 2026-11-30 (main after 0.13.0, local) |
 | `TestAccCertificateResource_earlyRenewal` | Slot, returned | Issues 1 × `IOS_DEVELOPMENT`, updates `early_renewal_hours` in place, then sets it to 99999 h — wider than a certificate's one-year life — forcing a reissue. 2 issued in sequence, 2 revoked. | Two Apple Development certificates appear and disappear one after the other, with different serials. | Passed 2026-11-28 (CI) |
 | `TestAccCertificateResource_adoptByCSR` | Slot, returned | Issues 1 × `IOS_DEVELOPMENT`, drops it from state with a non-destroying `removed` block and imports it back (no CSR), plans a CSR from another key (replace, not applied), then adopts a CSR regenerated from the same key in place. Revokes. | One Apple Development certificate mid-run, the same serial throughout, gone at the end. | Passed 2026-11-28 (CI) |
 | `TestAccCertificateResource_requiresReplace` | Slot, returned | Issues `IOS_DEVELOPMENT`, then replaces it with `IOS_DISTRIBUTION`. Both revoked. | One Development then one Distribution certificate. The only certificate test that consumes a *distribution* slot. | Passed 2026-11-28 (CI) |
@@ -276,7 +277,7 @@ convention differs here.
 | `TestAccSubscriptionGroupLocalizationResource_requiresReplace` | Net zero | A group plus a group localization, replaced by one for a different locale (`en-US` → `en-GB`). | One localization appears, is destroyed and replaced by another under a second locale. | Passed 2026-11-29 (0.13.0, local) |
 | `TestAccSubscriptionResource_basic` | Net zero | A group plus one subscription; renames it and changes its period from `ONE_MONTH` to `ONE_YEAR`; imports by bare ID. | A subscription appears inside the group showing *Missing Metadata*, its name and duration change, then both are deleted. | Passed 2026-11-28 (CI) |
 | `TestAccSubscriptionResource_completesMetadata` | Net zero | A group, a subscription, an `en-US` localization, a USA availability, and a USA price read from the price point catalogue. Imports all three children. | A subscription that leaves *Missing Metadata* once its name and price are set. All of it is then deleted. | Passed 2026-11-29 (0.13.0, local) |
-| `TestAccSubscriptionPriceScheduleResource_basic` | Net zero | A group, a subscription, a USA+GBR availability, and a price schedule carrying a USA price plus the GBR point Apple equalizes from it — written in a single `PATCH`. Imports by the subscription ID, then adds a future-dated USA increase. | A subscription priced in two storefronts at once, then in three. All of it is then deleted. | **Failing** 2026-11-28 (CI): step 3's dated USA increase gets the 409 "processing the pricing information". Open |
+| `TestAccSubscriptionPriceScheduleResource_basic` | Net zero | A group, a subscription, a USA+GBR availability, and a price schedule carrying a USA price plus the GBR point Apple equalizes from it — written in a single `PATCH`. Imports by the subscription ID, then adds a future-dated USA increase, sent as its own `POST`, and removes it again. | A subscription priced in two storefronts at once, then in three with a scheduled change, then two again. All of it is then deleted. | Passed 2026-11-30 (main after 0.13.0, local) |
 | `TestAccSubscriptionIntroductoryOfferResource_basic` | Net zero | A group, a complete subscription (localization, USA availability and price), and a one-week USA free trial. Imports it as `<subscription>/<offer>`, then sets an `end_date` in place. | A subscription with a free trial under *Introductory Offers*, which gains an end date. All of it is then deleted. | Passed 2026-11-29 (0.13.0, local) |
 | `TestAccSubscriptionIntroductoryOfferResource_freeTrialRejectsPricePoint` | Plan-only | Nothing. | No change. | Passed 2026-11-29 (0.13.0, local) |
 | `TestAccSubscriptionIntroductoryOfferScheduleResource_basic` | Net zero | A group, a subscription priced in USA and GBR, and an offer schedule holding a USA free trial and a GBR pay-as-you-go offer, created in one `PATCH`. Imports by the subscription ID, then turns the GBR offer into pay-up-front. | Two introductory offers appear at once; the GBR one is deleted and replaced. All of it is then deleted. | Passed 2026-11-29 (0.13.0, local) |
@@ -432,7 +433,7 @@ again. It attaches and then detaches; the build itself is never modified.
 
 | Test | Residue | Creates at Apple | What you see in the portal | Last live run |
 |---|---|---|---|---|
-| `TestAccAppSettingsResource_contentRights` | **Leaves the declaration set** | Nothing. Patches the app record's content rights declaration, then flips it to `USES_THIRD_PARTY_CONTENT`, then imports. | App Information > Content Rights changes twice and stays at the second value. | **Failed** 2026-11-28 (local): a refresh read the old value back. Fixed in 0.11.0; no passing run recorded |
+| `TestAccAppSettingsResource_contentRights` | **Leaves the declaration set** | Nothing. Patches the app record's content rights declaration, then flips it to `USES_THIRD_PARTY_CONTENT`, then imports. | App Information > Content Rights changes twice and stays at the second value. | Passed 2026-11-30 (main after 0.13.0, local) |
 | `TestAccAppInfoResource_categories` | **Leaves the categories set** | Nothing. Sets Finance + Productivity, then Productivity alone, then imports. | App Information > Category changes twice; the secondary category ends up cleared. | Passed 2026-11-28 (CI) |
 | `TestAccAppInfoLocalizationResource_basic` | **Leaves the name and subtitle set** | An `en-US` app info localization if one did not exist. Sets the name to `TF Acceptance App` once and varies the subtitle. | The app's displayed name and subtitle change. The name is fixed, so a second run does not rename it again. | Passed 2026-11-28 (CI) |
 | `TestAccAgeRatingDeclarationResource_basic` | **Leaves the answers set** | Nothing. Answers the questionnaire, then raises cartoon violence to `INFREQUENT_OR_MILD`, then imports. | App Information > Age Rating changes, and Apple recomputes the rating from it. | Passed 2026-11-28 (CI) |
@@ -446,7 +447,7 @@ again. It attaches and then detaches; the build itself is never modified.
 | `TestAccAppPriceScheduleResource_basic` | **Leaves the app priced** — opt-in | A price schedule at the USA zero price point. | Pricing and Availability shows the app as free. There is no way to undo this. | Not run: needs `APPLE_TEST_ALLOW_APP_PRICING` |
 | `TestAccAppAvailabilityResource_basic` | **Leaves availability set** — opt-in | Availability in USA + GBR, then USA + GBR + DEU. | Pricing and Availability lists three storefronts. There is no way to undo this. | Not run: needs `APPLE_TEST_ALLOW_APP_PRICING` |
 | `TestAccAppCategoriesDataSource_basic` | Net zero | Nothing — and needs no app, only credentials. Reads Apple's category catalogue. | No change. | Passed 2026-11-28 (CI) |
-| `TestAccAppPricePointsDataSource_basic` | Net zero | Nothing. Reads the app's price catalogue for USA. | No change. | **Failed** 2026-11-28 (CI): `customer_price = "0"` matched nothing. Fixed in 0.11.0; no passing run recorded |
+| `TestAccAppPricePointsDataSource_basic` | Net zero | Nothing. Reads the app's price catalogue for USA. | No change. | Passed 2026-11-30 (main after 0.13.0, local) |
 | `TestAccAppPricePointEqualizationsDataSource_basic` | Net zero | Nothing. Reads the USA 0.99 app price point and the points Apple equalizes from it, unfiltered and narrowed to GBR+EGY. | No change. | Passed 2026-11-28 (CI) |
 | `TestAccAppStoreVersionsDataSource_basic` | Net zero | Nothing. Lists the app's iOS versions. | No change. | Passed 2026-11-28 (CI) |
 

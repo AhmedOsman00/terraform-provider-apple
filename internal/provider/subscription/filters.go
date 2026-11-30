@@ -887,6 +887,88 @@ func planPriceChanges(planned []subscriptionSchedulePriceModel, reported []model
 	return changes
 }
 
+// planScheduledPrices decides the dated prices of a subscription that is not
+// yet approved.
+//
+// Before approval the prices go out in one PATCH, which Apple reads as the
+// initial price, and it refuses that PATCH when any price in it carries a
+// start date. A dated price is accepted only as its own
+// POST /v1/subscriptionPrices once an initial price exists (checked against
+// the live API, 2026-11-30). So the PATCH carries the undated prices and this
+// decides the rest from what Apple lists afterwards: a scheduled price the
+// plan does not name is deleted, and a planned dated price not already
+// scheduled is created with its own start date. A price is matched on its
+// territory, price point and start date, so moving a date replaces it.
+func planScheduledPrices(dated []subscriptionSchedulePriceModel, reported []models.SubscriptionPrice, now time.Time) priceChanges {
+	today := now.UTC().Format(subscriptionDateLayout)
+	key := func(territory, point, start string) string { return territory + "|" + point + "|" + start }
+
+	pointTerritory := make(map[string]string, len(reported))
+	for _, price := range reported {
+		if point, territory := pricePointOf(price), priceTerritoryOf(price); point != "" && territory != "" {
+			pointTerritory[point] = territory
+		}
+	}
+
+	var changes priceChanges
+	wanted := make(map[string]apple.SubscriptionManualPrice, len(dated))
+	order := make([]string, 0, len(dated))
+	for _, price := range dated {
+		point := price.PricePointID.ValueString()
+		territory := price.TerritoryID.ValueString()
+		if price.TerritoryID.IsNull() || price.TerritoryID.IsUnknown() {
+			territory = pointTerritory[point]
+		}
+		if territory == "" {
+			changes.NoTerritory = append(changes.NoTerritory, point)
+			continue
+		}
+		start := price.StartDate.ValueString()
+		change := apple.SubscriptionManualPrice{
+			PricePointID:         point,
+			TerritoryID:          territory,
+			StartDate:            &start,
+			PreserveCurrentPrice: boolOrNil(price.PreserveCurrentPrice),
+		}
+		if planType := stringOrNil(price.PlanType); planType != nil {
+			t := models.SubscriptionPlanType(*planType)
+			change.PlanType = &t
+		}
+		k := key(territory, point, start)
+		if _, seen := wanted[k]; !seen {
+			order = append(order, k)
+		}
+		wanted[k] = change
+	}
+
+	scheduled := make(map[string]bool)
+	for _, price := range reported {
+		start := price.Attributes.StartDate
+		if start == nil || *start <= today {
+			continue
+		}
+		if price.Attributes.Preserved != nil && *price.Attributes.Preserved {
+			continue
+		}
+		k := key(priceTerritoryOf(price), pricePointOf(price), *start)
+		if _, ok := wanted[k]; ok {
+			scheduled[k] = true
+		} else {
+			changes.Deletions = append(changes.Deletions, price.ID)
+		}
+	}
+
+	sort.Strings(order)
+	for _, k := range order {
+		if !scheduled[k] {
+			changes.Creations = append(changes.Creations, wanted[k])
+		}
+	}
+	sort.Strings(changes.NoTerritory)
+
+	return changes
+}
+
 // samePrice reports whether a configured customer price names the same amount
 // as one Apple reports.
 //

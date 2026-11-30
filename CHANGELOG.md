@@ -1,3 +1,15 @@
+## 1.0.0 (Unreleased)
+
+BUG FIXES:
+
+* **`apple_subscription_price_schedule` can schedule a price change before
+  the subscription is approved.** A price with a `start_date` on a
+  subscription not yet approved failed with HTTP 409 "An error occurred while
+  processing the pricing information", because the prices went out in one
+  request that Apple refuses whenever any of them is dated. The undated
+  prices still go out together. Each dated price is now sent on its own
+  afterwards, and a dated price removed from the configuration is deleted.
+
 ## 0.13.0 (November 29, 2026)
 
 FEATURES:
