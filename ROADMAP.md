@@ -201,8 +201,14 @@ invitations; `app` = listing.
       localization deletes cleanly, with or without a subscription in the
       group. `Delete` keeps tolerating the 409 in case an approved group
       differs, which would take a group through App Review to check.
-- [ ] Run `acceptance.yml` once per release. The `APPLE_TEST_APP_ID` secret is
-      set: the last run, on `main` on 2026-11-28, ran the app tests.
+- [ ] Run `acceptance.yml` once per release. Last run: `main`, 2026-11-30
+      (run 46399460290). 160 passed, upgrade and import upgrade cases
+      included. The 15 failures were all the App Store version tests and
+      their upgrade cases, refused with Apple's 409 "You cannot create a new
+      version of the App in the current state" because the test app holds an
+      unreleased 1.0; fenn-money's releases cover those resources. 28 skipped
+      for want of variables only the Keychain holds; those ran locally the
+      same day. Run it again on the release candidate.
 - [x] A "Last live run" column in `ACCEPTANCE_TESTING.md`, copied from the
       recorded runs (2026-11-27 to 2026-11-29). It found three failures whose
       fixes shipped in 0.11.0 without a passing run since
