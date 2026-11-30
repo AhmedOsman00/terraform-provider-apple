@@ -179,9 +179,13 @@ invitations; `app` = listing.
         version. fenn-money turns it on for its next release instead (see
         section 8), which also runs `apple release phased` against a real
         rollout.
-  - [ ] Needs variables the Keychain does not hold: `apple_ci_workflow`
-        (`APPLE_TEST_CI_*`), `apple_beta_group_build` and
-        `apple_beta_build_localization` (`APPLE_TEST_BUILD_*`).
+  - [x] `apple_ci_workflow` (2026-11-30): `TestAccCiWorkflowResource_basic`
+        passed against fenn-money's staging app, connected to Xcode Cloud for
+        it, with its default workflow disabled.
+  - [ ] Needs a build uploaded to the test app (`APPLE_TEST_BUILD_*`):
+        `apple_beta_group_build` and `apple_beta_build_localization`. fenn's
+        builds will not do: the build localization test writes and then
+        deletes a German note, which fenn's builds already carry.
   - [ ] `apple screenshots capture`, which needs a simulator rather than the
         acceptance suite.
 - [ ] Every new resource from section 6 before it ships. Promotional offers

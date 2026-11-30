@@ -532,10 +532,30 @@ than created.
 records, and `APPLE_TEST_CI_CONTAINER_FILE_PATH` and `APPLE_TEST_CI_SCHEME` to the
 project and shared scheme in that repository.
 
+Apple's API cannot create an Xcode Cloud product or connect a repository, so
+that part is done once, by hand:
+
+1. Open the app's project in Xcode, pick a shared scheme, and choose
+   **Product → Xcode Cloud → Create Workflow…**.
+2. Grant access to the repository when asked. App Store Connect installs the
+   Xcode Cloud GitHub app; give it only that repository.
+3. Link the App Store Connect app (a staging app, where there is one), and
+   finish **without** starting a build.
+4. In App Store Connect, under the app's **Xcode Cloud → Manage Workflows**,
+   disable the default workflow Xcode created, so pushes do not spend compute
+   hours.
+5. Read the product and repository IDs from `apple_ci_products` and
+   `apple_scm_repositories`, and the Xcode and macOS version IDs from
+   `apple_ci_xcode_versions` and `apple_ci_mac_os_versions` (`Latest Release`
+   has one ID in both lists). Store all six with `scripts/acc-env.sh set`.
+
+The test itself creates a disabled, manual-only workflow and deletes it, so it
+starts no build and uses no compute hours.
+
 | Test | Residue | Creates at Apple | What you see in the portal | Last live run |
 |---|---|---|---|---|
-| `TestAccCiWorkflowResource_basic` | Net zero — opt-in | One disabled, manual-only workflow; updates its description; imports by ID. No builds are started. | A workflow named `Terraform Disposable …` appears under Xcode Cloud, then is deleted. | Not run: needs the `APPLE_TEST_CI_*` variables |
-| `TestAccCiDataSources` | No writes | Nothing. Lists products, repositories, Xcode versions and macOS versions. Needs only credentials. | No change. | Passed 2026-11-29 (0.13.0, local) |
+| `TestAccCiWorkflowResource_basic` | Net zero — opt-in | One disabled, manual-only workflow; updates its description; imports by ID. No builds are started. | A workflow named `Terraform Disposable …` appears under Xcode Cloud, then is deleted. | Passed 2026-11-30 (main after 0.13.0, local), on fenn-money's staging product |
+| `TestAccCiDataSources` | No writes | Nothing. Lists products, repositories, Xcode versions and macOS versions. Needs only credentials. | No change. | Passed 2026-11-30 (main after 0.13.0, local) |
 
 An interrupted run can leave a disabled workflow to delete in Xcode Cloud.
 Apple may retain deleted workflows when read by ID, so the destroy check uses
