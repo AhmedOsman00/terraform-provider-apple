@@ -187,11 +187,20 @@ invitations; `app` = listing.
       waits on a test app that has shipped a release.
 - [ ] Settle the one remaining code-level unknown: whether Apple ever answers
       "last localization" 409 when deleting a subscription group localization.
-- [ ] Give `acceptance.yml` the `APPLE_TEST_APP_ID` secret and run it per release.
-      The last recorded run is 2026-09-09.
-- [ ] Add a "verified in" column to `ACCEPTANCE_TESTING.md` (which release and
-      date, and whether it was fenn-money or the acceptance suite) and remove its
-      "unverified" note.
+- [ ] Run `acceptance.yml` once per release. The `APPLE_TEST_APP_ID` secret is
+      set: the last run, on `main` on 2026-11-28, ran the app tests.
+- [x] A "Last live run" column in `ACCEPTANCE_TESTING.md`, copied from the
+      recorded runs (2026-11-27 to 2026-11-29). It found three failures whose
+      fixes shipped in 0.11.0 without a passing run since
+      (`TestAccAppPricePointsDataSource_basic`,
+      `TestAccAppSettingsResource_contentRights`,
+      `TestAccCertificateResource_basic`), and one still open, below.
+- [ ] Fix `TestAccSubscriptionPriceScheduleResource_basic`, which fails at
+      step 3 (CI, 2026-11-28). Adding a future-dated USA price to an unapproved
+      subscription gets the 409 "An error occurred while processing the pricing
+      information". The subscription has an availability, so the cause is
+      something else.
+- [ ] Re-run the three tests fixed in 0.11.0 to confirm the fixes.
 
 ## 4. Build what makes stability checkable
 
@@ -254,7 +263,9 @@ invitations; `app` = listing.
 
 - [ ] **Publish to the OpenTofu Registry** as `ahmedosman00/apple`. OpenTofu
       resolves the address against `registry.opentofu.org`, where the provider
-      isn't listed, so OpenTofu users currently can't install it.
+      isn't listed, so OpenTofu users currently can't install it. Submitted
+      2026-11-29 and waiting on review: the signing key in
+      opentofu/registry#6756 and the provider in opentofu/registry#6758.
 - [x] **Release as a draft and publish once every asset is attached**
       (`release.draft: true` in `.goreleaser.yml`, then `gh release edit
       --draft=false`), so neither registry ingests half a release.
