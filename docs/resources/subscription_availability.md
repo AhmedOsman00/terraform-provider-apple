@@ -107,4 +107,8 @@ terraform import apple_subscription_availability.pro_monthly 6739472901
 ## Pitfalls
 
 - **Stop selling in a territory by removing it** from
-  `available_territories`, which is an ordinary update.
+  `available_territories`, which is an ordinary update until the subscription
+  is for sale. After that, Apple lets only the Account Holder remove a
+  territory, and an API key never acts as one: remove it in App Store Connect
+  signed in as the Account Holder, then apply. See
+  [Troubleshooting](../guides/troubleshooting.md).
