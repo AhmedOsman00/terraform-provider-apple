@@ -1,3 +1,20 @@
+## 1.0.0-rc.1 (December 1, 2026)
+
+The release candidate for 1.0.0, to be run through one full App Store release
+cycle before the stable release. The schema is the one 1.0.0 will freeze, and
+it is unchanged since 0.13.0. Terraform only installs a pre-release when the
+version is named exactly: `version = "1.0.0-rc.1"`.
+
+BUG FIXES:
+
+* **`apple_subscription_price_schedule` can schedule a price change before
+  the subscription is approved.** A price with a `start_date` on a
+  subscription not yet approved failed with HTTP 409 "An error occurred while
+  processing the pricing information", because the prices went out in one
+  request that Apple refuses whenever any of them is dated. The undated
+  prices still go out together. Each dated price is now sent on its own
+  afterwards, and a dated price removed from the configuration is deleted.
+
 ## 1.0.0 (Unreleased)
 
 BUG FIXES:
