@@ -284,11 +284,11 @@ invitations; `app` = listing.
 
 ## 5. Distribution and project hygiene
 
-- [ ] **Publish to the OpenTofu Registry** as `ahmedosman00/apple`. OpenTofu
+- [x] **Publish to the OpenTofu Registry** as `ahmedosman00/apple`. OpenTofu
       resolves the address against `registry.opentofu.org`, where the provider
-      isn't listed, so OpenTofu users currently can't install it. Submitted
-      2026-11-29 and waiting on review: the signing key in
-      opentofu/registry#6756 and the provider in opentofu/registry#6758.
+      wasn't listed. The signing key (opentofu/registry#6756) and the provider
+      (opentofu/registry#6758) merged 2026-11-30, and the registry serves
+      0.13.0. Later `v*` tags are picked up without another submission.
 - [x] **Release as a draft and publish once every asset is attached**
       (`release.draft: true` in `.goreleaser.yml`, then `gh release edit
       --draft=false`), so neither registry ingests half a release.
