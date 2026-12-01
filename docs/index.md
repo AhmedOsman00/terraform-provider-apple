@@ -50,6 +50,9 @@ changes, and a change made by hand in App Store Connect shows up as drift.
 - [Releasing an App](./guides/releasing.md): one App Store release from start
   to finish, with the provider holding the listing and the `apple` CLI doing
   the uploads and submission.
+- [Using with OpenTofu](./guides/opentofu.md): install from the OpenTofu
+  Registry, move a configuration over from Terraform, and encrypt state that
+  holds demo account passwords.
 - [Troubleshooting](./guides/troubleshooting.md): what Apple's error messages
   mean and how to fix them, and the warnings that are expected.
 

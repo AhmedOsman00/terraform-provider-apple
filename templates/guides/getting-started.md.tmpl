@@ -96,6 +96,9 @@ terraform {
 
 From a clone, `make install` builds the provider into `$GOPATH/bin`.
 
+The same declaration works under OpenTofu, which installs from the OpenTofu
+Registry instead. See [Using with OpenTofu](./opentofu.md).
+
 ## Running an unreleased build
 
 Only needed when you are changing the provider itself, or want a fix that is
