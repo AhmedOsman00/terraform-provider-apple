@@ -15,9 +15,13 @@ to process it and installing the signing identity are **actions**: they happen
 once, they have no record to converge on, and a resource for any of them would
 replay it on every apply.
 
-The [`apple` CLI](https://github.com/AhmedOsman00/terraform-provider-apple/tree/main/cli)
+The [`apple` CLI](./cli.md)
 does those actions. It uses the provider's App Store Connect client and the same
-three credentials, and touches nothing Terraform manages.
+three credentials, and touches nothing Terraform manages. Each command used
+below is described in full in the CLI reference:
+[`apple version`](./cli-version.md), [`apple release`](./cli-release.md),
+[`apple build`](./cli-build.md), [`apple testflight`](./cli-testflight.md) and
+[`apple signing`](./cli-signing.md).
 
 ```sh
 brew install --cask ahmedosman00/tap/apple

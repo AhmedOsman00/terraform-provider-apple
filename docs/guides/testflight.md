@@ -12,7 +12,7 @@ TestFlight has two parts: what stays the same from build to build (the groups,
 who is in them, the app's TestFlight page and the beta review contact) and
 what changes with every build (which groups get it and its "What to Test"
 note). The provider manages both. Uploading a build and waiting for Apple to
-process it are one-time actions, so the [`apple` CLI](https://github.com/AhmedOsman00/terraform-provider-apple/tree/main/cli)
+process it are one-time actions, so the [`apple` CLI](./cli.md)
 does those.
 
 This is the job fastlane `pilot` does.

@@ -50,6 +50,10 @@ changes, and a change made by hand in App Store Connect shows up as drift.
 - [Releasing an App](./guides/releasing.md): one App Store release from start
   to finish, with the provider holding the listing and the `apple` CLI doing
   the uploads and submission.
+- [The apple CLI](./guides/cli.md): the command line tool that does what a
+  state cannot: version numbers, build uploads, submission, phased releases,
+  signing installation and `terraform export`, with a reference page per
+  command group.
 - [Using with OpenTofu](./guides/opentofu.md): install from the OpenTofu
   Registry, move a configuration over from Terraform, and encrypt state that
   holds demo account passwords.
@@ -112,7 +116,7 @@ own behaviour, but these patterns come up often:
   review, uploading a build, and pausing a phased release are one-time
   actions, not state. A resource for any of them would repeat the action on
   every apply, or cancel it on destroy. The
-  [`apple` CLI](https://github.com/AhmedOsman00/terraform-provider-apple/tree/main/cli)
+  [`apple` CLI](./guides/cli.md)
   does these, with the same credentials: `apple build upload`,
   `apple build wait`, `apple release submit`, `apple release phased` and
   `apple signing install`.

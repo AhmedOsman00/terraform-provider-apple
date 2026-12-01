@@ -79,4 +79,6 @@ guide explains each step alongside the provider resources.
 
 ## Reference
 
-One page per command, generated from the help: [`docs/`](docs/apple.md).
+One page per command, generated from the help: [`docs/`](docs/apple.md). The
+same reference is on the Terraform Registry, one page per command group, under
+[The apple CLI](https://registry.terraform.io/providers/ahmedosman00/apple/latest/docs/guides/cli).

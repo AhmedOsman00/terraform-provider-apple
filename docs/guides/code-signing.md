@@ -88,6 +88,18 @@ export TF_VAR_csr_contents='{"distribution":"'"$(cat distribution.csr)"'"}'
 
 ### Install what it produced
 
+[`apple signing install`](./cli-signing.md) does everything in this section
+in one command: it reads the module's `signing` output, pairs each
+certificate with its key in the keychain, and copies the profiles where Xcode
+reads them. Keys come from `--key`, `--key-dir` or encrypted `.key.enc` files,
+never from Terraform:
+
+```bash
+apple signing install --terraform . --key-dir signing
+```
+
+The steps below are what it does, for doing it by hand.
+
 Provisioning profiles are files named by UUID, in the directory Xcode reads:
 
 ```bash
@@ -182,6 +194,10 @@ security set-key-partition-list -S apple-tool:,apple:,codesign: \
 `set-key-partition-list` is what stops `codesign` from raising the access prompt.
 It needs the keychain password, which is why it only works on a keychain the job
 created; on the login keychain the prompt is approved by hand, once.
+
+`apple signing install --ephemeral-keychain` does all of this, and
+`apple signing clean` deletes the keychain at the end of the job. See
+[`apple signing`](./cli-signing.md).
 
 ## What has to be shared, and what does not
 
