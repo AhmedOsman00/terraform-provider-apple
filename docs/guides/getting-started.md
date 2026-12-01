@@ -531,6 +531,8 @@ regular expression matched as a substring on `apple_devices`,
 
 - [Code Signing](./code-signing.md) — the `fastlane match` replacement, and how to
   distribute signing material to people and CI.
+- [Pricing in Every Storefront](./pricing.md) — price an app, an in-app
+  purchase or a subscription everywhere from one number.
 - [Troubleshooting](./troubleshooting.md) — Apple's error messages, what causes
   them, and how to fix them.
 - The per-resource pages in the sidebar, each with a runnable example.

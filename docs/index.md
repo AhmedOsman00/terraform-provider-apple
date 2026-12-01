@@ -30,6 +30,9 @@ changes, and a change made by hand in App Store Connect shows up as drift.
   deliver` or an EAS store config: the product page, screenshots, age rating,
   review details, price and storefronts, including reading `deliver`'s
   metadata files as they are.
+- [Pricing in Every Storefront](./guides/pricing.md): price an app, an in-app
+  purchase or a subscription in every storefront from one number, choose where
+  each is sold, and change a subscription's price after approval.
 - [TestFlight](./guides/testflight.md): replaces `fastlane pilot`: tester
   groups, testers, which builds each group gets, and what testers read.
 - [Releasing an App](./guides/releasing.md): one App Store release from start

@@ -217,6 +217,9 @@ resource "apple_app_availability" "this" {
 either. Destroying the resource leaves the last price and storefronts in
 place.
 
+[Pricing in Every Storefront](./pricing.md) covers manual prices per
+storefront, scheduled changes, and in-app purchase and subscription prices.
+
 ### App Review details
 
 `apple_app_store_review_detail` holds the contact App Review calls, the demo
