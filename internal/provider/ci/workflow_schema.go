@@ -110,5 +110,5 @@ func (r *workflowResource) Schema(_ context.Context, _ resource.SchemaRequest, r
 		}
 		attributes[name] = a
 	}
-	resp.Schema = schema.Schema{MarkdownDescription: "Manages an Xcode Cloud workflow: its actions, start conditions and Xcode/macOS versions. The product and SCM connection must already exist in Xcode Cloud.\n\n~> **Post-actions and environment variables are not managed.** Apple's API does not expose them. Configure TestFlight distribution, notifications and environment variables in Xcode or App Store Connect. `build_distribution_audience` controls archive eligibility, not distribution.\n\nA manual test confirmed that an environment variable and an email notification survived a description-only update. Other UI-only settings and update types have not been tested.", Attributes: attributes}
+	resp.Schema = schema.Schema{MarkdownDescription: "Manages an Xcode Cloud workflow: its start conditions, Xcode and macOS versions, and actions.", Attributes: attributes}
 }

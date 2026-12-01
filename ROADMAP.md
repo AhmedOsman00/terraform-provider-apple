@@ -403,14 +403,19 @@ Plan:
       TestFlight, Team and access, Releasing, Adopting an existing account,
       Migrating from fastlane, Using with OpenTofu, Troubleshooting. EAS is out
       of scope for the migration guide.
-- [ ] A fixed structure for every resource page, via `templates/resources/`
+- [x] A fixed structure for every resource page, via `templates/resources/`
       where the generated page isn't enough: what it is at Apple · lifecycle
       (real create/delete, or adopts and drops) · prerequisites · example ·
       schema · import · pitfalls. Move the long Apple explanations out of
-      attribute descriptions and into that structure.
-- [ ] A CLI reference landing page with one page per command group, linked
-      from the guides.
-- [ ] A rewritten README: a short pitch, a 60-second example, links to the
+      attribute descriptions and into that structure. All 43 resources have
+      one, `docs_test.go` keeps it that way, and resources and data sources are
+      grouped by area in the Registry's sidebar. Resource descriptions are now
+      one paragraph; the attribute descriptions that repeated the page or
+      recorded implementation history were trimmed.
+- [x] A CLI reference landing page with one page per command group, linked
+      from the guides: `guides/cli` and six `guides/cli-<group>` pages,
+      generated from the commands by `gen-docs --registry`.
+- [x] A rewritten README: a short pitch, a 60-second example, links to the
       guides.
 - [ ] Decide whether the Registry is enough or the project wants a docs site.
 

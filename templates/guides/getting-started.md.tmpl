@@ -327,7 +327,7 @@ from the string's shape:
 | Resource | Accepted import IDs |
 |---|---|
 | `apple_bundle_id` | Apple ID, or bundle identifier (`com.example.myapp`) |
-| `apple_bundle_id_capability` | `<bundle_id>/<capability_id>` |
+| `apple_bundle_id_capability` | `<bundle_id>/<capability_id>`, or the capability ID alone |
 | `apple_certificate` | Apple ID, serial number, or display name |
 | `apple_device` | Apple ID, or UDID |
 | `apple_merchant_id` | Apple ID, or identifier (`merchant.com.example.myapp`) |
@@ -346,11 +346,13 @@ them. Anything whose parent cannot be read back takes a composite ID:
 | `apple_app_store_version` | Apple ID, or `<app_id>/<platform>/<version_string>` |
 | `apple_app_store_version_localization` | Apple ID, or `<app_store_version_id>/<locale>` |
 | `apple_app_store_review_detail` | `<app_store_version_id>` |
+| `apple_app_store_version_phased_release` | `<app_store_version_id>` |
 | `apple_app_screenshot_set` | `<screenshot_set_id>` |
 | `apple_app_price_schedule` | `<app_id>` |
 | `apple_app_availability` | `<app_id>` |
 | `apple_beta_group` | Apple ID, or `<app_id>/<group_name>` |
 | `apple_beta_tester` | `<group_id>/<email>` |
+| `apple_beta_group_build` | `<group_id>/<pre_release_version>/<build_number>`, or the same with `<platform>` second |
 | `apple_beta_app_localization` | Apple ID, or `<app_id>/<locale>` |
 | `apple_beta_build_localization` | `<app_id>/<pre_release_version>/<build_number>/<locale>`, or the same with `<platform>` second |
 | `apple_beta_app_review_detail` | `<app_id>` |
@@ -363,6 +365,7 @@ them. Anything whose parent cannot be read back takes a composite ID:
 | `apple_subscription_availability` | `<subscription_id>` |
 | `apple_subscription_introductory_offer` | `<subscription_id>/<offer_id>` |
 | `apple_subscription_introductory_offer_schedule` | `<subscription_id>` |
+| `apple_subscription_promotional_offer` | Apple ID, or `<subscription_id>/<offer_code>` |
 | `apple_subscription_review_screenshot` | `<subscription_id>` |
 | `apple_in_app_purchase` | `<app_id>/<in_app_purchase_id>` |
 | `apple_in_app_purchase_localization` | Apple ID, or `<in_app_purchase_id>/<localization_id>` |
@@ -379,16 +382,11 @@ terraform import apple_device.tester 00008030-000A4D8E0AB8802E
 terraform import apple_profile.development "My Example App Development"
 ```
 
-Import `apple_bundle_id_capability` with both halves — Apple's capability
-response does not name its parent Bundle ID, so a bare capability ID imports with
-`bundle_id` null and the next plan will force replacement:
+Each resource's page has an **Import** section with these forms and what an
+import records.
 
-```bash
-terraform import apple_bundle_id_capability.push "ABCD123456/XYZW987654"
-```
-
-`apple_subscription_group` and `apple_in_app_purchase` need the app ID for the
-same reason: Apple never reports which app they belong to, so a bare ID imports
+`apple_subscription_group` and `apple_in_app_purchase` need the app ID, because
+Apple never reports which app they belong to, so a bare ID imports
 with `app_id` null — and `app_id` forces replacement, which for an in-app
 purchase would destroy it and reserve its product identifier forever.
 

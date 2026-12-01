@@ -44,21 +44,7 @@ func (r *betaGroupResource) Metadata(_ context.Context, req resource.MetadataReq
 // Schema defines the schema for the resource.
 func (r *betaGroupResource) Schema(_ context.Context, _ resource.SchemaRequest, resp *resource.SchemaResponse) {
 	resp.Schema = schema.Schema{
-		MarkdownDescription: "Manages a TestFlight tester group — the thing `fastlane pilot` creates and " +
-			"this provider previously had no answer for.\n\n" +
-			"A group is a named set of testers that builds are distributed to. `is_internal_group` " +
-			"decides which of two quite different things it is, and it cannot be changed afterwards:\n\n" +
-			"- **Internal** (`is_internal_group = true`) — members are users of your App Store Connect " +
-			"team, capped at 100, and a build reaches them as soon as it finishes processing. No beta " +
-			"review, no public link.\n" +
-			"- **External** (`is_internal_group = false`, the default) — members are arbitrary email " +
-			"addresses, up to 10,000 per app, and a build cannot reach them until Apple's beta review " +
-			"has approved one. Only an external group can be opened to a public link.\n\n" +
-			"Because the two are not the same thing, the public-link attributes are rejected on an " +
-			"internal group rather than quietly ignored.\n\n" +
-			"~> **A group created here starts empty.** Put testers in it with `apple_beta_tester`, one " +
-			"resource per person. Assigning individual builds to a group is still not modelled — set " +
-			"`has_access_to_all_builds` to let it see every build automatically.",
+		MarkdownDescription: "Manages a TestFlight group: internal, for your team, or external, for anyone you invite.",
 
 		Attributes: map[string]schema.Attribute{
 			"id": schema.StringAttribute{

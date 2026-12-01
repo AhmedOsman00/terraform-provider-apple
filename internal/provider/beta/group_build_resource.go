@@ -44,24 +44,7 @@ func (r *betaGroupBuildResource) Metadata(_ context.Context, req resource.Metada
 // Schema defines the schema for the resource.
 func (r *betaGroupBuildResource) Schema(_ context.Context, _ resource.SchemaRequest, resp *resource.SchemaResponse) {
 	resp.Schema = schema.Schema{
-		MarkdownDescription: "Gives one TestFlight group one build — the distribution half of " +
-			"`fastlane pilot distribute`, and what a group without `has_access_to_all_builds` needs " +
-			"before its testers can install anything.\n\n" +
-			"The build is named the way a pipeline already names it, by `build_number` and " +
-			"`pre_release_version` rather than by Apple's opaque build ID, exactly as " +
-			"`apple_beta_build_localization` does. The group's app is read from the group, so no " +
-			"`app_id` is needed.\n\n" +
-			"Like `apple_beta_tester`, this is a **linkage, not a record**: destroying it takes the " +
-			"build away from this group's testers and leaves the build, and every other group it was " +
-			"given to, alone.\n\n" +
-			"Apple refuses a build that has not finished processing; wait for `VALID` first, with " +
-			"`apple build wait`. A group with `has_access_to_all_builds` already receives every build " +
-			"and is refused here at apply.\n\n" +
-			"~> For an **external** group, assigning a build is not the same as testers seeing it: " +
-			"Apple's beta review must approve the build first, and submitting it is not modelled — " +
-			"it is an event rather than state. Submit from App Store Connect.\n\n" +
-			"~> Terraform does not upload builds. The binary must already be in App Store Connect, " +
-			"put there by `apple build upload`, Xcode or Transporter.",
+		MarkdownDescription: "Gives one build to one TestFlight group.",
 
 		Attributes: map[string]schema.Attribute{
 			"id": schema.StringAttribute{

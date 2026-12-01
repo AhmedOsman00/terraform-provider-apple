@@ -41,9 +41,7 @@ func (r *merchantIDResource) Metadata(_ context.Context, req resource.MetadataRe
 // Schema defines the schema for the resource.
 func (r *merchantIDResource) Schema(_ context.Context, _ resource.SchemaRequest, resp *resource.SchemaResponse) {
 	resp.Schema = schema.Schema{
-		MarkdownDescription: "Manages an Apple App Store Connect Merchant ID.\n\n" +
-			"Merchant IDs are used to identify merchants for Apple Pay transactions. " +
-			"They follow a specific format starting with 'merchant.' (e.g., `merchant.com.example.myapp`).",
+		MarkdownDescription: "Manages an Apple Pay Merchant ID.",
 
 		Attributes: map[string]schema.Attribute{
 			"id": schema.StringAttribute{

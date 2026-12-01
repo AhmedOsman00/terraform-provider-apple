@@ -43,26 +43,7 @@ func (r *betaTesterResource) Metadata(_ context.Context, req resource.MetadataRe
 // Schema defines the schema for the resource.
 func (r *betaTesterResource) Schema(_ context.Context, _ resource.SchemaRequest, resp *resource.SchemaResponse) {
 	resp.Schema = schema.Schema{
-		MarkdownDescription: "Puts one tester in one TestFlight group — the membership half of " +
-			"`fastlane pilot add`, and what an `apple_beta_group` needs before it distributes anything.\n\n" +
-			"Works for both kinds of group, but they take different people:\n\n" +
-			"- **Internal group** — the address must belong to a user of your App Store Connect team. " +
-			"Apple rejects anything else, and the tester sees builds as soon as they finish processing.\n" +
-			"- **External group** — any address at all, up to 10,000 per app. The tester sees nothing " +
-			"until Apple's beta review has approved a build, which is what `apple_beta_app_review_detail` " +
-			"is for.\n\n" +
-			"!> **Creating this sends a real invitation email.** Apple emails the address as soon as the " +
-			"membership exists — for an external group, a stranger receives a TestFlight invitation to " +
-			"your app. Point it only at addresses you are entitled to invite.\n\n" +
-			"A tester record is the **app's**, not the group's: Apple keeps one record per email address " +
-			"per app, shared by every group of that app it belongs to. So a tester in three groups of one " +
-			"app is three of these resources carrying the same `id`, and the first one to be applied is " +
-			"the one that creates the record. A group of another app gets that app's own record. What " +
-			"each resource owns is the membership — destroying it removes the tester from that group " +
-			"and leaves the record, and every other group, alone.\n\n" +
-			"~> Apple publishes no update for a tester. `first_name` and `last_name` are sent only when " +
-			"the provider creates the record; if the address is already in your account, Apple keeps the " +
-			"name it has and the provider warns rather than pretending otherwise.",
+		MarkdownDescription: "Puts one tester in one TestFlight group. Creating it sends the tester an invitation email.",
 
 		Attributes: map[string]schema.Attribute{
 			"id": schema.StringAttribute{

@@ -43,30 +43,7 @@ func (r *ageRatingDeclarationResource) Metadata(_ context.Context, req resource.
 // Schema defines the schema for the resource.
 func (r *ageRatingDeclarationResource) Schema(_ context.Context, _ resource.SchemaRequest, resp *resource.SchemaResponse) {
 	resp.Schema = schema.Schema{
-		MarkdownDescription: "Answers the content questionnaire behind an app's age rating.\n\n" +
-			"Apple computes the rating from these answers; it is never set directly. The result appears " +
-			"as `app_store_age_rating` on `apple_app_info`.\n\n" +
-			"The questions fall into three groups: how often a kind of content appears (the frequency " +
-			"attributes, each `NONE`, `INFREQUENT_OR_MILD`, `FREQUENT_OR_INTENSE`, `INFREQUENT` or " +
-			"`FREQUENT`), yes/no facts about what the app does, and the overrides that raise the " +
-			"computed rating.\n\n" +
-			"~> **An unset answer is not `NONE`.** Apple leaves an omitted attribute exactly as it was, " +
-			"and refuses a write that leaves out a question it holds no answer for, so the first " +
-			"apply against a new app has to answer every question; the error names the ones missing. " +
-			"Answer them rather than relying on a default. Each " +
-			"attribute is `Computed` as well as `Optional`, so an answer given in App Store Connect and " +
-			"not in the configuration is adopted rather than fought over.\n\n" +
-			"~> **This resource adopts a record Apple already created; it does not create or destroy " +
-			"one.** Apple makes the declaration with the app and publishes neither `POST` nor `DELETE` " +
-			"for it. `terraform destroy` drops it from state and warns.\n\n" +
-			"~> **Writes only land while a version is being prepared,** since the declaration hangs off " +
-			"the app's AppInfo.\n\n" +
-			"Apple revised this questionnaire: `INFREQUENT` and `FREQUENT` belong to the newer form and " +
-			"`INFREQUENT_OR_MILD` and `FREQUENT_OR_INTENSE` to the original, and `age_rating_override` " +
-			"was superseded by `age_rating_override_v2` (in which `SEVENTEEN_PLUS` became " +
-			"`EIGHTEEN_PLUS`). Both are accepted because an existing declaration may hold either. " +
-			"Attributes such as `age_assurance`, `loot_box`, `messaging_and_chat` and " +
-			"`user_generated_content` exist only on the newer form.",
+		MarkdownDescription: "Answers the content questionnaire Apple computes an app's age rating from. Adopts the record Apple created with the app; it never creates or deletes one.",
 
 		Attributes: map[string]schema.Attribute{
 			"id": schema.StringAttribute{

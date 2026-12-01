@@ -43,15 +43,7 @@ func (r *appSettingsResource) Metadata(_ context.Context, req resource.MetadataR
 // Schema defines the schema for the resource.
 func (r *appSettingsResource) Schema(_ context.Context, _ resource.SchemaRequest, resp *resource.SchemaResponse) {
 	resp.Schema = schema.Schema{
-		MarkdownDescription: "Manages the account-level settings on an App Store Connect app record.\n\n" +
-			"This is where **Content Rights Information** lives — the App Information question App Store " +
-			"Connect blocks a submission on until it is answered. It also carries the app's primary " +
-			"language and the server-to-server notification URLs for subscriptions.\n\n" +
-			"~> **This resource adopts an app that already exists; it does not create or destroy one.** " +
-			"Apple's API cannot create an app record — its documentation says to create apps on the App " +
-			"Store Connect website — and cannot delete one either. `terraform apply` patches the " +
-			"existing record and `terraform destroy` drops it from state and warns, leaving every " +
-			"setting exactly as it was. Find the app's ID with the `apple_apps` data source.",
+		MarkdownDescription: "Manages an app record's settings: Content Rights Information, the primary language and the subscription notification URLs. Adopts an existing app; it never creates or deletes one.",
 
 		Attributes: map[string]schema.Attribute{
 			"app_id": schema.StringAttribute{

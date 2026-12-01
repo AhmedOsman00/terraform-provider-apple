@@ -80,18 +80,7 @@ func (r *reviewScreenshotResource) Schema(_ context.Context, _ resource.SchemaRe
 	product := r.cfg.Product
 
 	resp.Schema = schema.Schema{
-		MarkdownDescription: fmt.Sprintf("Manages the App Store review screenshot of a %[1]s: the image "+
-			"App Review is shown of the %[1]s as a customer sees it before buying.\n\n"+
-			"A %[1]s holds at most one. Apple has no request that swaps the image, so a changed file is "+
-			"uploaded as a new screenshot after the old one is deleted — the `id` changes. The file is "+
-			"tracked by its MD5, computed at plan time: editing the image in place is a diff, and so is a "+
-			"screenshot replaced by hand in App Store Connect. When the %[1]s already has a screenshot "+
-			"with the same content, it is adopted rather than uploaded again.\n\n"+
-			"The file parts are sent to the presigned storage URLs Apple issues for the upload, over a "+
-			"separate HTTP client that never carries the App Store Connect API token.\n\n"+
-			"Apple processes the image after upload. An image it rejects — wrong dimensions, an "+
-			"unsupported format — fails the apply with Apple's reason, and the rejected upload is removed.",
-			product),
+		MarkdownDescription: fmt.Sprintf("Manages the screenshot App Review is shown of %s %s before it is bought.", article(product), product),
 
 		Attributes: map[string]schema.Attribute{
 			"id": schema.StringAttribute{
@@ -388,4 +377,13 @@ func (r *reviewScreenshotResource) write(ctx context.Context, state *tfsdk.State
 func (r *reviewScreenshotResource) record(ctx context.Context, state *tfsdk.State, asset *models.MediaAsset, diags *diag.Diagnostics) {
 	diags.Append(state.SetAttribute(ctx, pathID, types.StringValue(asset.ID))...)
 	diags.Append(state.SetAttribute(ctx, pathChecksum, types.StringValue(AssetChecksum(*asset)))...)
+}
+
+// article is the indefinite article for product, so one description reads
+// "a subscription" and "an in-app purchase".
+func article(product string) string {
+	if product != "" && strings.ContainsRune("aeiou", rune(product[0])) {
+		return "an"
+	}
+	return "a"
 }

@@ -46,19 +46,7 @@ func (r *appStoreVersionLocalizationResource) Metadata(_ context.Context, req re
 // Schema defines the schema for the resource.
 func (r *appStoreVersionLocalizationResource) Schema(_ context.Context, _ resource.SchemaRequest, resp *resource.SchemaResponse) {
 	resp.Schema = schema.Schema{
-		MarkdownDescription: "Manages one language of a version's App Store product page.\n\n" +
-			"This is the per-release half of the localized metadata: the description, the keywords, the " +
-			"promotional text and the release notes. The app's name, subtitle and privacy policy link " +
-			"outlive any release and belong to `apple_app_info_localization` instead.\n\n" +
-			"Every version after the first starts with Apple's copy of the previous version's " +
-			"localizations. When the version already has one for `locale`, it is adopted rather " +
-			"than created, and any attribute in it the configuration leaves out is cleared.\n\n" +
-			"~> **`keywords` is a list here and a single 100-character string at Apple.** The provider " +
-			"joins the list with commas and no spaces — a space is a character, and every one of them " +
-			"comes out of the hundred. The limit applies to the joined string, so it is checked after " +
-			"joining rather than per keyword.\n\n" +
-			"The localization for the app's primary language cannot be deleted; destroying that one " +
-			"warns and drops it from state.",
+		MarkdownDescription: "Manages one language of a version's product page: the description, keywords, promotional text and release notes.",
 
 		Attributes: map[string]schema.Attribute{
 			"id": schema.StringAttribute{

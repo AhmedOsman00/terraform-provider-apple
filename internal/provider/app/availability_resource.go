@@ -48,21 +48,7 @@ func (r *appAvailabilityResource) Metadata(_ context.Context, req resource.Metad
 // Schema defines the schema for the resource.
 func (r *appAvailabilityResource) Schema(_ context.Context, _ resource.SchemaRequest, resp *resource.SchemaResponse) {
 	resp.Schema = schema.Schema{
-		MarkdownDescription: "Manages the storefronts an app is sold in.\n\n" +
-			"This is the other half of App Store Connect's *Pricing and Availability* page; " +
-			"`apple_app_price_schedule` is the price. Unlike an in-app purchase's or a subscription's " +
-			"availability, which carry a flat list of territory codes, an app's carries a record per " +
-			"storefront — each with its own release date and pre-order setting.\n\n" +
-			"`available_in_new_territories` covers only storefronts Apple opens **later**, so it is no " +
-			"substitute for naming the current ones. To sell everywhere, pass " +
-			"`data.apple_territories.all.ids`.\n\n" +
-			"Existing storefronts are updated through `PATCH /v1/territoryAvailabilities/{id}`. " +
-			"Apple's published API cannot update `available_in_new_territories` on an existing record; " +
-			"change that setting in App Store Connect before applying.\n\n" +
-			"~> **This resource cannot be destroyed.** There is no way to return an app to having " +
-			"no availability at all. `terraform destroy` drops it " +
-			"from state and warns. To stop selling in a territory, remove it from `territories` — that " +
-			"is a normal in-place update.",
+		MarkdownDescription: "Manages the storefronts an app is sold in, each with its own release date and pre-order setting.",
 
 		Attributes: map[string]schema.Attribute{
 			"id": schema.StringAttribute{

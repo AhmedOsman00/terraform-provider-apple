@@ -42,10 +42,7 @@ func (r *bundleIDCapabilityResource) Metadata(_ context.Context, req resource.Me
 // Schema defines the schema for the resource.
 func (r *bundleIDCapabilityResource) Schema(_ context.Context, _ resource.SchemaRequest, resp *resource.SchemaResponse) {
 	resp.Schema = schema.Schema{
-		MarkdownDescription: "Manages an Apple App Store Connect Bundle ID Capability.\n\n" +
-			"Bundle ID Capabilities define what services and features your app can use, such as " +
-			"push notifications, in-app purchases, HealthKit, and more. Each capability is associated " +
-			"with a specific Bundle ID and can have configurable settings.",
+		MarkdownDescription: "Enables a capability, such as Push Notifications or iCloud, on an App ID.",
 
 		Attributes: map[string]schema.Attribute{
 			"id": schema.StringAttribute{
@@ -84,9 +81,6 @@ func (r *bundleIDCapabilityResource) Schema(_ context.Context, _ resource.Schema
 					"- `DATA_PROTECTION_PERMISSION_LEVEL` on `DATA_PROTECTION` - `COMPLETE_PROTECTION`, " +
 					"`PROTECTED_UNLESS_OPEN` or `PROTECTED_UNTIL_FIRST_USER_AUTH`\n" +
 					"- `APPLE_ID_AUTH_APP_CONSENT` on `APPLE_ID_AUTH` - `PRIMARY_APP_CONSENT`\n\n" +
-					"The App Store Connect API has no setting for which iCloud containers, App Groups or Merchant IDs " +
-					"an App ID uses: enabling `ICLOUD`, `APP_GROUPS` or `APPLE_PAY` turns the capability on with " +
-					"nothing assigned, and the assignment is made in the Developer portal.\n\n" +
 					"Set `value` for a single-choice setting, which is the common case, or `options` for a setting that " +
 					"takes several. The two are mutually exclusive -- Apple models both as an options list, and this " +
 					"resource reports a setting with one option through `value`.\n\n" +

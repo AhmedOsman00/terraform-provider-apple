@@ -53,9 +53,7 @@ func (r *profileResource) Metadata(_ context.Context, req resource.MetadataReque
 // Schema defines the schema for the resource.
 func (r *profileResource) Schema(_ context.Context, _ resource.SchemaRequest, resp *resource.SchemaResponse) {
 	resp.Schema = schema.Schema{
-		MarkdownDescription: "Manages an Apple App Store Connect Provisioning Profile.\n\n" +
-			"Provisioning profiles are used to link Bundle IDs, certificates, and devices " +
-			"for code signing and app distribution in the Apple ecosystem.",
+		MarkdownDescription: "Issues a provisioning profile: an App ID, the certificates that may sign it and, for development and ad hoc profiles, the devices it runs on.",
 
 		Attributes: map[string]schema.Attribute{
 			"id": schema.StringAttribute{
@@ -66,10 +64,8 @@ func (r *profileResource) Schema(_ context.Context, _ resource.SchemaRequest, re
 				},
 			},
 			"name": schema.StringAttribute{
-				MarkdownDescription: "A human-readable name for the Profile.\n\n" +
-					"Changing this forces a new Profile to be issued. Apple has no update operation for profiles — " +
-					"`PATCH /v1/profiles` is rejected — so a rename is a revoke and reissue, exactly as it is in the " +
-					"Developer portal. The reissued profile has a new UUID and content.",
+				MarkdownDescription: "A human-readable name for the Profile. Changing it issues a new profile, " +
+					"with a new UUID, because Apple accepts no update to a profile.",
 				Required:   true,
 				Validators: GetNameValidator(),
 				PlanModifiers: []planmodifier.String{

@@ -41,20 +41,7 @@ func (r *phasedReleaseResource) Metadata(_ context.Context, req resource.Metadat
 // Schema defines the schema for the resource.
 func (r *phasedReleaseResource) Schema(_ context.Context, _ resource.SchemaRequest, resp *resource.SchemaResponse) {
 	resp.Schema = schema.Schema{
-		MarkdownDescription: "Releases an App Store version gradually: over seven days to users with automatic " +
-			"updates turned on, rather than to all of them at once. Anyone can still download the new " +
-			"version from the App Store throughout.\n\n" +
-			"The resource's presence is the setting. It is created before the version goes live, and " +
-			"Apple then moves its `state` on its own: `INACTIVE` until the version is released, `ACTIVE` " +
-			"during the rollout, `COMPLETE` after day 7. The state is therefore read-only here, so that " +
-			"Apple moving it on is never a diff. To pause, resume or finish a rollout early, use " +
-			"`apple release phased pause`, `resume` or `complete`.\n\n" +
-			"A version that already has a phased release, turned on in App Store Connect, is adopted " +
-			"rather than refused.\n\n" +
-			"~> **Destroying this resource turns phased release off only before the rollout starts.** " +
-			"While the state is `INACTIVE` the record is deleted, so the version releases to everyone " +
-			"at once. Once it has started, `terraform destroy` drops it from state and warns, and the " +
-			"rollout carries on; end it with `apple release phased complete`.",
+		MarkdownDescription: "Releases an App Store version to users with automatic updates over seven days, rather than to all of them at once.",
 
 		Attributes: map[string]schema.Attribute{
 			"id": schema.StringAttribute{

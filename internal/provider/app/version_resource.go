@@ -46,21 +46,7 @@ func (r *appStoreVersionResource) Metadata(_ context.Context, req resource.Metad
 // Schema defines the schema for the resource.
 func (r *appStoreVersionResource) Schema(_ context.Context, _ resource.SchemaRequest, resp *resource.SchemaResponse) {
 	resp.Schema = schema.Schema{
-		MarkdownDescription: "Manages one release of an app on one platform.\n\n" +
-			"A version owns everything that describes a particular release rather than the app itself: " +
-			"the version string, the copyright line, how it is released once approved, and — through " +
-			"`apple_app_store_version_localization` — the description, keywords and release notes. What " +
-			"describes the app across releases (name, subtitle, categories, age rating) belongs to " +
-			"`apple_app_info` and `apple_app_info_localization`.\n\n" +
-			"An app can hold only **one editable version per platform** at a time; Apple answers a " +
-			"second with a 409 naming the one already being prepared. Import the existing one rather " +
-			"than creating another.\n\n" +
-			"Set `build_number` to attach an uploaded build. The provider names the build the way a " +
-			"build pipeline does — `CURRENT_PROJECT_VERSION` and `MARKETING_VERSION` — and resolves " +
-			"Apple's opaque build ID itself. Uploading the binary is an event rather than state, and " +
-			"stays outside Terraform: `apple build upload`, Xcode or Transporter.\n\n" +
-			"Only an editable version can be deleted. A version that has been released, or is in " +
-			"review, is part of the app's history — destroying it warns and drops it from state.",
+		MarkdownDescription: "Manages one release of an app on one platform, and the build it ships.",
 
 		Attributes: map[string]schema.Attribute{
 			"id": schema.StringAttribute{
@@ -147,12 +133,7 @@ func (r *appStoreVersionResource) Schema(_ context.Context, _ resource.SchemaReq
 			"build_number": schema.StringAttribute{
 				MarkdownDescription: "The build number of the uploaded build to attach — `CFBundleVersion`, " +
 					"which a pipeline knows as `CURRENT_PROJECT_VERSION`. Dot-separated numbers, such as " +
-					"`42` or `1.2.3`.\n\n" +
-					"This provider does not upload builds; the binary must already be in App Store Connect, " +
-					"put there by Xcode, Transporter or fastlane. Apple rejects a build that is still " +
-					"processing, which takes five to thirty minutes after the upload finishes — the " +
-					"provider reports that state rather than waiting for it, so a pipeline that applies " +
-					"immediately after uploading should wait before it does.\n\n" +
+					"`42` or `1.2.3`. The build must have finished processing.\n\n" +
 					"Leaving this unset leaves whatever build is attached alone, so a build attached by " +
 					"hand or by a separate pipeline is not torn off by the next apply. Removing it from a " +
 					"configuration that had it detaches the build.",

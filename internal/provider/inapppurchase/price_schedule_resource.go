@@ -46,23 +46,7 @@ func (r *inAppPurchasePriceScheduleResource) Metadata(_ context.Context, req res
 // Schema defines the schema for the resource.
 func (r *inAppPurchasePriceScheduleResource) Schema(_ context.Context, _ resource.SchemaRequest, resp *resource.SchemaResponse) {
 	resp.Schema = schema.Schema{
-		MarkdownDescription: "Manages the price of a one-time in-app purchase.\n\n" +
-			"An in-app purchase has exactly one price schedule, not a price per territory the way an " +
-			"`apple_subscription` does. You set the price in a base territory and Apple equalizes it " +
-			"into every other storefront; each entry in `prices` then overrides the equalized price for " +
-			"the territory its price point belongs to. A purchase stays in `MISSING_METADATA` until it " +
-			"has a price.\n\n" +
-			"A price is never expressed as a number. Apple publishes a catalogue of price points, each " +
-			"fixing a customer price and the developer proceeds for one territory, and a price " +
-			"references one of them — look one up with the `apple_in_app_purchase_price_points` data " +
-			"source. Price point IDs are scoped to the purchase they were read from.\n\n" +
-			"~> **This resource cannot be destroyed.** Apple publishes no `DELETE` for a price schedule: " +
-			"a purchase that has been priced stays priced. `terraform destroy` drops it from state and " +
-			"warns; the prices remain in App Store Connect. Updates work by replacing the whole " +
-			"schedule, which is what Apple's `POST` does.\n\n" +
-			"Prices already in state are not refreshed from Apple, only checked for existence: Apple " +
-			"derives an end date for any price a later one supersedes, and adopting a derived date " +
-			"would show as a permanent diff against a configuration that never set one.",
+		MarkdownDescription: "Manages the price of a one-time in-app purchase: a price in a base territory that Apple equalizes into every storefront, plus manual prices that override it.",
 
 		Attributes: map[string]schema.Attribute{
 			"id": schema.StringAttribute{

@@ -43,21 +43,7 @@ func (r *betaAppReviewDetailResource) Metadata(_ context.Context, req resource.M
 // Schema defines the schema for the resource.
 func (r *betaAppReviewDetailResource) Schema(_ context.Context, _ resource.SchemaRequest, resp *resource.SchemaResponse) {
 	resp.Schema = schema.Schema{
-		MarkdownDescription: "Manages what Apple's **beta** reviewers are told about an app: who to " +
-			"contact, how to sign in, and anything they need to know before testing a build bound for " +
-			"external testers.\n\n" +
-			"This is a different Apple record from `apple_app_store_review_detail`, and the two do not " +
-			"substitute for each other: this one is per app and gates external TestFlight " +
-			"distribution, that one is per version and gates the App Store listing. An app that " +
-			"distributes only to internal groups never needs this — internal testers skip beta review " +
-			"entirely.\n\n" +
-			"~> **Apple publishes no `POST` for this record** — it comes into existence with the app. " +
-			"The resource therefore **adopts on create**: `terraform apply` patches what is already " +
-			"there, and `terraform destroy` drops it from state and warns rather than deleting " +
-			"anything. This is the same shape `apple_app_settings` and `apple_app_info` are in.\n\n" +
-			"~> `demo_account_password` is stored in Terraform state in plain text. Supply it from a " +
-			"secret store rather than writing it into the configuration, and prefer an account created " +
-			"for review alone.",
+		MarkdownDescription: "Manages what TestFlight's beta reviewers are told about an app. Adopts the record Apple created with the app; it never creates or deletes one.",
 
 		Attributes: map[string]schema.Attribute{
 			"id": schema.StringAttribute{

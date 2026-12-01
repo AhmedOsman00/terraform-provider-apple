@@ -47,14 +47,7 @@ func (r *inAppPurchaseAvailabilityResource) Metadata(_ context.Context, req reso
 // Schema defines the schema for the resource.
 func (r *inAppPurchaseAvailabilityResource) Schema(_ context.Context, _ resource.SchemaRequest, resp *resource.SchemaResponse) {
 	resp.Schema = schema.Schema{
-		MarkdownDescription: "Manages the territories a one-time in-app purchase is sold in.\n\n" +
-			"An in-app purchase has exactly one availability record. A purchase stays in " +
-			"`MISSING_METADATA` until it has one, alongside a localization and a price.\n\n" +
-			"~> **This resource cannot be destroyed.** Apple publishes neither `PATCH` nor `DELETE` for " +
-			"an availability: a change is a `POST` that supersedes the previous record, and there is no " +
-			"way to return a purchase to having no availability at all. `terraform destroy` drops it " +
-			"from state and warns; the territories remain as last set. To stop selling in a territory, " +
-			"remove it from `available_territories` — that is a normal in-place update.",
+		MarkdownDescription: "Manages the territories a one-time in-app purchase is sold in.",
 
 		Attributes: map[string]schema.Attribute{
 			"id": schema.StringAttribute{

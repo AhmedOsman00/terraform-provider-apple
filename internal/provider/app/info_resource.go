@@ -43,20 +43,7 @@ func (r *appInfoResource) Metadata(_ context.Context, req resource.MetadataReque
 // Schema defines the schema for the resource.
 func (r *appInfoResource) Schema(_ context.Context, _ resource.SchemaRequest, resp *resource.SchemaResponse) {
 	resp.Schema = schema.Schema{
-		MarkdownDescription: "Manages an app's App Store categories.\n\n" +
-			"Categories hang off the app's *AppInfo* record — the half of the metadata that describes " +
-			"the app rather than a release, alongside the localized name and the age rating. A category " +
-			"is named by Apple's own constant (`FINANCE`, `PRODUCTIVITY`, `GAMES_PUZZLE`); list the " +
-			"valid ones with the `apple_app_categories` data source.\n\n" +
-			"~> **This resource adopts a record Apple already created; it does not create or destroy " +
-			"one.** Apple makes an AppInfo with the app and publishes no `POST` and no `DELETE` for it. " +
-			"`terraform destroy` drops it from state and warns, leaving the categories as last set.\n\n" +
-			"~> **Writes only land while a version is being prepared.** Apple freezes an AppInfo once it " +
-			"is in review or distributed, and offers no way to make a new one — so a category change " +
-			"has to wait for the current review to finish. The provider selects the editable record " +
-			"itself and says so plainly when there is none.\n\n" +
-			"A category removed from the configuration is cleared at Apple rather than left in place: " +
-			"the request sends an explicit null for every unset member.",
+		MarkdownDescription: "Manages an app's App Store categories. Adopts the record Apple created with the app; it never creates or deletes one.",
 
 		Attributes: map[string]schema.Attribute{
 			"id": schema.StringAttribute{
