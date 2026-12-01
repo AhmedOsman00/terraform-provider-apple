@@ -535,6 +535,8 @@ regular expression matched as a substring on `apple_devices`,
   purchase or a subscription everywhere from one number.
 - [Subscriptions and Offers](./subscriptions.md) — a subscription from the group
   to the review screenshot, with free trials and promotional offers.
+- [Team and Access](./team.md) — who is on the team, their roles and the apps
+  they see.
 - [Troubleshooting](./troubleshooting.md) — Apple's error messages, what causes
   them, and how to fix them.
 - The per-resource pages in the sidebar, each with a runnable example.
