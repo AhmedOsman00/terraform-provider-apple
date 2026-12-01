@@ -318,4 +318,4 @@ To bring an app's current listing under Terraform without retyping it,
 `apple terraform export --app <bundle_id> --only listing` writes the
 configuration from what App Store Connect holds now, with an `import` block for
 each record. See
-[Exporting an existing account](./getting-started.md#exporting-an-existing-account).
+[Adopting an Existing Account](./adopting.md).

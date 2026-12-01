@@ -286,7 +286,7 @@ output "outside_domain" {
 
 ## Exporting the team
 
-[`apple terraform export`](./getting-started.md#exporting-an-existing-account)
+[`apple terraform export`](./adopting.md)
 writes the team as `apple_user` and `apple_user_invitation` resources with
 `import` blocks, in `team.tf`. The Account Holder is left out, with a note.
 Under `--app`, the team is left out unless you ask for it with

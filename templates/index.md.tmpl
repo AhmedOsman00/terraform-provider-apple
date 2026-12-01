@@ -24,6 +24,9 @@ changes, and a change made by hand in App Store Connect shows up as drift.
   the provider, and manage your first Bundle ID, device, certificate and
   profile. It also covers exporting an existing account into configuration and
   the import ID for every resource.
+- [Adopting an Existing Account](./guides/adopting.md): turn an account that
+  already has apps, products, signing and a team into configuration with
+  `apple terraform export`, so the first plan changes nothing.
 - [Code Signing](./guides/code-signing.md): replaces `fastlane match`. The
   signing key stays on your machine, so nothing Terraform stores is secret.
 - [App Store Listing](./guides/app-store-listing.md): replaces `fastlane
@@ -120,7 +123,7 @@ own behaviour, but these patterns come up often:
 `import` block for every record. The first `terraform plan` against it only
 imports and changes nothing. `--app` limits the export to one app and its
 signing. See
-[Exporting an existing account](./guides/getting-started.md#exporting-an-existing-account).
+[Adopting an Existing Account](./guides/adopting.md).
 
 ## Authentication
 

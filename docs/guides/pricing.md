@@ -416,7 +416,7 @@ After importing a subscription's prices, the state holds the price in effect
 in each storefront. Past prices, and the old prices Apple keeps for existing
 subscribers, are left out.
 
-[`apple terraform export`](./getting-started.md#exporting-an-existing-account)
+[`apple terraform export`](./adopting.md)
 writes one `apple_subscription_price_schedule` per subscription, with the
 price point IDs Apple holds and the `depends_on` on the availability.
 
