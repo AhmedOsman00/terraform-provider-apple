@@ -35,7 +35,7 @@ than state, so they are not resources: `apple build upload` and
 | Create | Creates the version, then attaches the build if `build_number` is set. Apple cannot attach a build in the same request. |
 | Update | `version_string` (while the version is editable), the build, `copyright`, `release_type`, `earliest_release_date` and the rest change in place. Removing `build_number` detaches the build. |
 | Replace | Changing `app_id` or `platform`, or `version_string` once the version has been released, which is how the next release begins. |
-| Destroy | Deletes the version while it is being prepared. A version in review or released is part of the app's history: destroying it warns and drops it from state. |
+| Destroy | Deletes the version while it is being prepared. A version in review or released is part of the app's history: destroying it warns and drops it from state. A released version is recognised before any delete is sent, so cutting the next release reports "Released App Store Version Kept" rather than Apple's refusal. |
 
 ## Prerequisites
 

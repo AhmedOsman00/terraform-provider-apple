@@ -545,6 +545,21 @@ func (r *appStoreVersionResource) Delete(ctx context.Context, req resource.Delet
 	versionID := state.ID.ValueString()
 	ctx = tflog.SetField(ctx, "version_id", versionID)
 
+	// A released version is the usual reason for getting here: changing
+	// version_string after a release replaces the version. Apple would refuse
+	// the DELETE with four reasons that read like a failure, so it is not
+	// sent. A lookup that fails goes on to try the DELETE, whose errors are
+	// mapped below.
+	if released, err := versionReleased(r.client, versionID); err == nil && released {
+		resp.Diagnostics.AddWarning(
+			"Released App Store Version Kept",
+			fmt.Sprintf("Version '%s' of app '%s' has been released, so it stays in App Store "+
+				"Connect as part of the app's history. Terraform has removed it from state only.",
+				state.VersionString.ValueString(), state.AppID.ValueString()),
+		)
+		return
+	}
+
 	if err := r.client.DeleteAppStoreVersion(versionID, nil); err != nil {
 		errMsg := err.Error()
 		switch {
