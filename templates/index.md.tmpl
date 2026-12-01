@@ -27,6 +27,9 @@ changes, and a change made by hand in App Store Connect shows up as drift.
 - [Adopting an Existing Account](./guides/adopting.md): turn an account that
   already has apps, products, signing and a team into configuration with
   `apple terraform export`, so the first plan changes nothing.
+- [Migrating from fastlane](./guides/migrating-from-fastlane.md): what
+  replaces each fastlane tool, a safe order to move in, and running both while
+  you do.
 - [Code Signing](./guides/code-signing.md): replaces `fastlane match`. The
   signing key stays on your machine, so nothing Terraform stores is secret.
 - [App Store Listing](./guides/app-store-listing.md): replaces `fastlane

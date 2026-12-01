@@ -530,6 +530,8 @@ regular expression matched as a substring on `apple_devices`,
   they see.
 - [Adopting an Existing Account](./adopting.md) — bring an account with years
   of records under Terraform without changing anything.
+- [Migrating from fastlane](./migrating-from-fastlane.md) — what replaces
+  each fastlane tool, and the order to move in.
 - [Troubleshooting](./troubleshooting.md) — Apple's error messages, what causes
   them, and how to fix them.
 - The per-resource pages in the sidebar, each with a runnable example.

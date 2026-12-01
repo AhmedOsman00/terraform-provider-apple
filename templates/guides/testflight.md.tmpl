@@ -204,6 +204,9 @@ step 2. Steps 3 and 4 are not needed for them.
 
 ## Migrating from fastlane pilot
 
+[Migrating from fastlane](./migrating-from-fastlane.md) maps every fastlane
+tool and gives the order to move in.
+
 | `pilot` | Here |
 |---|---|
 | `pilot upload` | `apple build upload`, then `apple build wait` |
