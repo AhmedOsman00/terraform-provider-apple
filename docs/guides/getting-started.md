@@ -533,6 +533,8 @@ regular expression matched as a substring on `apple_devices`,
   distribute signing material to people and CI.
 - [Pricing in Every Storefront](./pricing.md) — price an app, an in-app
   purchase or a subscription everywhere from one number.
+- [Subscriptions and Offers](./subscriptions.md) — a subscription from the group
+  to the review screenshot, with free trials and promotional offers.
 - [Troubleshooting](./troubleshooting.md) — Apple's error messages, what causes
   them, and how to fix them.
 - The per-resource pages in the sidebar, each with a runnable example.

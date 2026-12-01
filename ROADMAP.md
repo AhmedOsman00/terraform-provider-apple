@@ -399,9 +399,8 @@ Plan:
       (`terraform export`) · Migrating from fastlane / EAS · Using with OpenTofu ·
       Troubleshooting (Apple error text → cause → fix, starting with the 409s
       already mapped). Written: Getting started, Code signing, App Store
-      listing, Pricing in every storefront, TestFlight, Releasing,
-      Troubleshooting. Still to write: Subscriptions and offers, Team and
-      access, Adopting an existing account, Migrating from fastlane / EAS,
+      listing, Pricing in every storefront, Subscriptions and offers,
+      TestFlight, Releasing, Troubleshooting. Still to write: Team and access, Adopting an existing account, Migrating from fastlane / EAS,
       Using with OpenTofu.
 - [ ] A fixed structure for every resource page, via `templates/resources/`
       where the generated page isn't enough: what it is at Apple · lifecycle

@@ -383,9 +383,7 @@ the configured price back.
 Introductory and promotional offers are priced with the same subscription
 price points, one storefront at a time. Like prices, they need the
 subscription's availability first, but they do not need the subscription to
-have a price. See
-[`apple_subscription_introductory_offer_schedule`](../resources/subscription_introductory_offer_schedule.md)
-and [`apple_subscription_promotional_offer`](../resources/subscription_promotional_offer.md).
+have a price. See [Subscriptions and Offers](./subscriptions.md#introductory-offers).
 
 ## Prices cannot be undone
 
@@ -424,6 +422,8 @@ price point IDs Apple holds and the `depends_on` on the availability.
 
 ## Where to go next
 
+- [Subscriptions and Offers](./subscriptions.md): everything else a
+  subscription needs, and its introductory and promotional offers.
 - [App Store Listing](./app-store-listing.md): the rest of what the App Store
   shows for the app.
 - [Troubleshooting](./troubleshooting.md#subscriptions-and-in-app-purchases):

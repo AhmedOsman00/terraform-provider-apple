@@ -33,6 +33,9 @@ changes, and a change made by hand in App Store Connect shows up as drift.
 - [Pricing in Every Storefront](./guides/pricing.md): price an app, an in-app
   purchase or a subscription in every storefront from one number, choose where
   each is sold, and change a subscription's price after approval.
+- [Subscriptions and Offers](./guides/subscriptions.md): every record a
+  subscription needs to be submitted, group levels, and introductory and
+  promotional offers in every storefront.
 - [TestFlight](./guides/testflight.md): replaces `fastlane pilot`: tester
   groups, testers, which builds each group gets, and what testers read.
 - [Releasing an App](./guides/releasing.md): one App Store release from start
