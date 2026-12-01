@@ -405,7 +405,7 @@ group is the only one that needs the app ID as well
 (`<app_id>/<group_id>`), because Apple never reports which app a group belongs
 to.
 
-[`apple terraform export`](./getting-started.md#exporting-an-existing-account)
+[`apple terraform export`](./adopting.md)
 writes the whole subscription tree for an app: groups, subscriptions, their
 localizations, availability, one price schedule per subscription, one
 introductory offer schedule per subscription that has offers, and the

@@ -300,22 +300,13 @@ identifier for good. Do not apply a plan that changes or replaces anything;
 fix the configuration first. Once the import is applied, the `import` blocks
 can be deleted.
 
-A few records are deliberately not imported, and the notes say which:
-
-- **Certificates** are read through `apple_certificates` data sources, and
-  profiles refer to them there. Importing an `apple_certificate` reissues it,
-  which revokes the one you are signing with.
-- **Screenshots** are left out. Apple keeps a screenshot's bytes, not the file it
-  came from, so a screenshot resource needs the image on disk.
-- **Demo account passwords** become sensitive variables defaulting to null.
-  Apple does not return them, and a null leaves Apple's alone.
-- Disabled devices, inactive profiles, testers who joined through a public link,
-  the Account Holder, and per-build TestFlight records are left out as well.
-
-`--only` limits the export to `signing`, `app`, `products`, `testflight` or
-`team`; `app`, `products` and `testflight` cover every app on the team unless
-`--app` names some. The command only reads: it writes nothing to Apple and does
-not run Terraform. Install it from the
+Certificates, screenshots and a few other records are deliberately left out,
+and the notes say which. `--app` exports one app, and `--only` limits the
+export to some parts, such as `listing`, `products`, `signing` or `team`.
+[Adopting an Existing Account](./adopting.md) walks through the whole process:
+splitting an account into configurations, reading the notes, tidying the
+result, and handing over what was left out. The command only reads: it writes
+nothing to Apple and does not run Terraform. Install it from the
 [releases](https://github.com/AhmedOsman00/terraform-provider-apple/releases)
 or with `brew install --cask ahmedosman00/tap/apple`.
 
@@ -537,6 +528,8 @@ regular expression matched as a substring on `apple_devices`,
   to the review screenshot, with free trials and promotional offers.
 - [Team and Access](./team.md) — who is on the team, their roles and the apps
   they see.
+- [Adopting an Existing Account](./adopting.md) — bring an account with years
+  of records under Terraform without changing anything.
 - [Troubleshooting](./troubleshooting.md) — Apple's error messages, what causes
   them, and how to fix them.
 - The per-resource pages in the sidebar, each with a runnable example.

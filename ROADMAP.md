@@ -400,9 +400,9 @@ Plan:
       Troubleshooting (Apple error text → cause → fix, starting with the 409s
       already mapped). Written: Getting started, Code signing, App Store
       listing, Pricing in every storefront, Subscriptions and offers,
-      TestFlight, Team and access, Releasing, Troubleshooting. Still to
-      write: Adopting an existing account, Migrating from fastlane / EAS,
-      Using with OpenTofu.
+      TestFlight, Team and access, Releasing, Adopting an existing account,
+      Troubleshooting. Still to write: Migrating from fastlane / EAS, Using
+      with OpenTofu.
 - [ ] A fixed structure for every resource page, via `templates/resources/`
       where the generated page isn't enough: what it is at Apple · lifecycle
       (real create/delete, or adopts and drops) · prerequisites · example ·
