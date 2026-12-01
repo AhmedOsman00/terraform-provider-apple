@@ -392,7 +392,7 @@ Plan:
 - [x] `templates/index.md.tmpl`: what it manages, what it deliberately doesn't
       (no `apple_app`, App Privacy, submission as an event), and a map of
       guides.
-- [ ] Guides organised by job: Getting started · Code signing (match replacement) ·
+- [x] Guides organised by job: Getting started · Code signing (match replacement) ·
       App Store listing (deliver replacement) · Pricing in every storefront ·
       Subscriptions and offers · TestFlight (pilot replacement) · Team and
       access · Releasing with the CLI · Adopting an existing account
@@ -401,8 +401,8 @@ Plan:
       already mapped). Written: Getting started, Code signing, App Store
       listing, Pricing in every storefront, Subscriptions and offers,
       TestFlight, Team and access, Releasing, Adopting an existing account,
-      Migrating from fastlane, Troubleshooting. Still to write: Using with
-      OpenTofu. EAS is out of scope for the migration guide.
+      Migrating from fastlane, Using with OpenTofu, Troubleshooting. EAS is out
+      of scope for the migration guide.
 - [ ] A fixed structure for every resource page, via `templates/resources/`
       where the generated page isn't enough: what it is at Apple · lifecycle
       (real create/delete, or adopts and drops) · prerequisites · example ·
