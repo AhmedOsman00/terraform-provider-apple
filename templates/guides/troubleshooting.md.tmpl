@@ -292,7 +292,8 @@ Holder role. Transfer it in App Store Connect.
 Apple deletes an invitation once it is accepted, and replaces it with a team
 member who has a different ID. The provider sees this and keeps the
 invitation in state, with `accepted = true` and the new `user_id`. To manage
-the person from then on, add an `apple_user`. An invitation that nobody
+the person from then on, add an `apple_user`; see
+[Team and Access](./team.md#when-they-accept). An invitation that nobody
 accepts expires after 72 hours.
 
 ## Warnings that are not errors

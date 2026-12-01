@@ -38,6 +38,9 @@ changes, and a change made by hand in App Store Connect shows up as drift.
   promotional offers in every storefront.
 - [TestFlight](./guides/testflight.md): replaces `fastlane pilot`: tester
   groups, testers, which builds each group gets, and what testers read.
+- [Team and Access](./guides/team.md): invite people, manage their roles and
+  which apps they see, and remove them, with the hand-over from invitation to
+  member.
 - [Releasing an App](./guides/releasing.md): one App Store release from start
   to finish, with the provider holding the listing and the `apple` CLI doing
   the uploads and submission.
