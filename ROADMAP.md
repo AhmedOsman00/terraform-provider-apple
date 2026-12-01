@@ -417,7 +417,12 @@ Plan:
       generated from the commands by `gen-docs --registry`.
 - [x] A rewritten README: a short pitch, a 60-second example, links to the
       guides.
-- [ ] Decide whether the Registry is enough or the project wants a docs site.
+- [x] Decide whether the Registry is enough or the project wants a docs site
+      (2026-12-01): the Registry is enough. It renders the guides, the CLI
+      reference and every resource page from one source, and both registries
+      pick them up with each release. A site would add hosting and a second
+      render to keep in step. Revisit if the docs outgrow the Registry's
+      layout.
 
 ## 8. Release 1.0
 
