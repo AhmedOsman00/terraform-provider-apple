@@ -114,3 +114,71 @@ func TestVersionReleased(t *testing.T) {
 		})
 	}
 }
+
+// TestVersionDelete covers the destroy half of cutting the next release: a
+// released version is dropped from state without a DELETE Apple would refuse,
+// and one still being prepared is deleted.
+func TestVersionDelete(t *testing.T) {
+	t.Parallel()
+
+	cases := []struct {
+		appVersionState string
+		wantDelete      bool
+		wantWarn        bool
+	}{
+		{"READY_FOR_DISTRIBUTION", false, true},
+		{"PENDING_DEVELOPER_RELEASE", false, true},
+		{"PREPARE_FOR_SUBMISSION", true, false},
+	}
+
+	for _, tc := range cases {
+		t.Run(tc.appVersionState, func(t *testing.T) {
+			t.Parallel()
+
+			ctx := context.Background()
+			deletes := 0
+			srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+				switch {
+				case r.Method == http.MethodGet && r.URL.Path == "/v1/appStoreVersions/VERSION1":
+					fmt.Fprintf(w, `{"data":{"type":"appStoreVersions","id":"VERSION1","attributes":{"appVersionState":%q}}}`, tc.appVersionState)
+				case r.Method == http.MethodDelete && r.URL.Path == "/v1/appStoreVersions/VERSION1":
+					deletes++
+					w.WriteHeader(http.StatusNoContent)
+				default:
+					t.Errorf("unexpected request: %s %s", r.Method, r.URL.Path)
+					w.WriteHeader(http.StatusNotFound)
+				}
+			}))
+			t.Cleanup(srv.Close)
+
+			schemaResp := &resource.SchemaResponse{}
+			NewAppStoreVersionResource().Schema(ctx, resource.SchemaRequest{}, schemaResp)
+			state := tfsdk.State{
+				Schema: schemaResp.Schema,
+				Raw:    tftypes.NewValue(schemaResp.Schema.Type().TerraformType(ctx), nil),
+			}
+			model := appStoreVersionResourceModel{}
+			model.ID = types.StringValue("VERSION1")
+			model.AppID = types.StringValue("APP1")
+			model.VersionString = types.StringValue("1.3.0")
+			model.AppVersionState = types.StringValue(tc.appVersionState)
+			if diags := state.Set(ctx, &model); diags.HasError() {
+				t.Fatalf("setting state: %v", diags)
+			}
+
+			r := &appStoreVersionResource{client: &apple.Client{HostURL: srv.URL, HTTPClient: srv.Client(), Token: "test"}}
+			resp := resource.DeleteResponse{State: state}
+			r.Delete(ctx, resource.DeleteRequest{State: state}, &resp)
+
+			if resp.Diagnostics.HasError() {
+				t.Fatalf("Delete: %v", resp.Diagnostics)
+			}
+			if got := deletes == 1; got != tc.wantDelete {
+				t.Errorf("DELETE sent %d times, want sent: %v", deletes, tc.wantDelete)
+			}
+			if got := resp.Diagnostics.WarningsCount() > 0; got != tc.wantWarn {
+				t.Errorf("warnings %v, want a warning: %v", resp.Diagnostics, tc.wantWarn)
+			}
+		})
+	}
+}
