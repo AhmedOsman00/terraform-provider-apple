@@ -43,9 +43,7 @@ func (r *passTypeIDResource) Metadata(_ context.Context, req resource.MetadataRe
 // Schema defines the schema for the resource.
 func (r *passTypeIDResource) Schema(_ context.Context, _ resource.SchemaRequest, resp *resource.SchemaResponse) {
 	resp.Schema = schema.Schema{
-		MarkdownDescription: "Manages an Apple Pass Type ID.\n\n" +
-			"Pass Type IDs are used to identify Wallet passes and must start with 'pass.' followed by a reverse domain format " +
-			"(e.g., `pass.com.example.mypass`). They are required for creating and distributing passes for Apple Wallet.",
+		MarkdownDescription: "Manages a Pass Type ID for Apple Wallet passes.",
 
 		Attributes: map[string]schema.Attribute{
 			"id": schema.StringAttribute{

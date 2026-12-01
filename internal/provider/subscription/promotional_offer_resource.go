@@ -75,15 +75,7 @@ var promotionalOfferDescriptions = map[string]string{
 // Schema defines the schema for the resource.
 func (r *subscriptionPromotionalOfferResource) Schema(_ context.Context, _ resource.SchemaRequest, resp *resource.SchemaResponse) {
 	resp.Schema = schema.Schema{
-		MarkdownDescription: "Manages a promotional offer of an auto-renewable subscription: a discount the app " +
-			"presents to existing or lapsed subscribers, such as a free month to win back a cancellation.\n\n" +
-			"Unlike an introductory offer, which Apple applies to new subscribers by itself, a promotional " +
-			"offer is only ever redeemed when the app asks for it, by `offer_code`, with a signature your " +
-			"server computes from an In-App Purchase key. One offer covers every territory in `prices`.\n\n" +
-			"Only `prices` changes in place; every other attribute forces replacement, because Apple's " +
-			"update request carries nothing else.\n\n" +
-			"~> **Replacing or destroying the offer withdraws it.** A replacement is a new Apple record, " +
-			"and an app that requests the old one in the meantime cannot redeem it.",
+		MarkdownDescription: "Manages a promotional offer: a discount the app offers existing or lapsed subscribers, redeemed by code.",
 
 		Attributes: map[string]schema.Attribute{
 			"id": schema.StringAttribute{

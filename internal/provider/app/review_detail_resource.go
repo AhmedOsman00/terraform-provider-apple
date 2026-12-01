@@ -43,17 +43,7 @@ func (r *appStoreReviewDetailResource) Metadata(_ context.Context, req resource.
 // Schema defines the schema for the resource.
 func (r *appStoreReviewDetailResource) Schema(_ context.Context, _ resource.SchemaRequest, resp *resource.SchemaResponse) {
 	resp.Schema = schema.Schema{
-		MarkdownDescription: "Manages what App Review is told about a version: who to contact, how to " +
-			"sign in, and anything a reviewer needs to know.\n\n" +
-			"A version has exactly one review detail. Apple creates one for some versions and not " +
-			"others, so this resource adopts an existing record when it finds one and creates it " +
-			"otherwise — either way, `terraform apply` ends with the configured values in place.\n\n" +
-			"~> **This resource cannot be destroyed.** Apple publishes no `DELETE` for a review detail. " +
-			"`terraform destroy` drops it from state and warns; the contact information stays on the " +
-			"version.\n\n" +
-			"~> `demo_account_password` is stored in Terraform state in plain text. Supply it from a " +
-			"secret store rather than writing it into the configuration, and prefer an account created " +
-			"for App Review alone.",
+		MarkdownDescription: "Manages what App Review is told about a version: who to contact, how to sign in, and notes for the reviewer.",
 
 		Attributes: map[string]schema.Attribute{
 			"id": schema.StringAttribute{

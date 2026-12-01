@@ -43,21 +43,7 @@ func (r *subscriptionPriceResource) Metadata(_ context.Context, req resource.Met
 // Schema defines the schema for the resource.
 func (r *subscriptionPriceResource) Schema(_ context.Context, _ resource.SchemaRequest, resp *resource.SchemaResponse) {
 	resp.Schema = schema.Schema{
-		MarkdownDescription: "Schedules a price for an auto-renewable subscription in one territory.\n\n" +
-			"A price is never expressed as a number. Apple publishes a catalogue of price points, each " +
-			"fixing a customer price and the developer proceeds for one territory, and a price references " +
-			"one of them — look one up with the `apple_subscription_price_points` data source. A " +
-			"subscription stays in `MISSING_METADATA` until it has at least one price.\n\n" +
-			"Every attribute forces replacement, because Apple publishes no `PATCH` for " +
-			"`subscriptionPrices`: changing a price means creating a new record and deleting the old one, " +
-			"which is exactly what Terraform does here.\n\n" +
-			"~> **Use `apple_subscription_price_schedule` to price more than a handful of territories.** " +
-			"This resource is one `POST /v1/subscriptionPrices` per territory, so a fan-out across the " +
-			"App Store's 175 storefronts is 175 resources and 175 API calls — plus a refresh that lists " +
-			"the subscription's whole price collection once per resource, because Apple publishes no " +
-			"`GET` for a single price. The schedule resource sends the same set in one request. Do not " +
-			"point both at the same subscription: every write of the schedule replaces the subscription's " +
-			"manual price set.",
+		MarkdownDescription: "Schedules a subscription's price in one territory.",
 
 		Attributes: map[string]schema.Attribute{
 			"id": schema.StringAttribute{
@@ -87,11 +73,8 @@ func (r *subscriptionPriceResource) Schema(_ context.Context, _ resource.SchemaR
 			"territory_id": schema.StringAttribute{
 				MarkdownDescription: "The three-letter Apple territory code this price applies to, for example " +
 					"`USA`, `GBR` or `EGY`. Optional: a price point already belongs to a territory, and " +
-					"Apple infers it. Set this only when deliberately equalizing prices across territories.\n\n" +
-					"Computed when it is not configured, because Apple reports the territory of every price " +
-					"whether or not one was sent. Leaving it merely optional made `Read` write Apple's value " +
-					"into state against a configuration that held none, and since the attribute forces " +
-					"replacement, the next plan destroyed the price to remove it.",
+					"Apple infers it. Set this only when deliberately equalizing prices across territories. " +
+					"Apple reports the territory of every price, so it is recorded even when not configured.",
 				Optional:   true,
 				Computed:   true,
 				Validators: []validator.String{TerritoryValidator},

@@ -40,14 +40,7 @@ func (r *subscriptionGroupResource) Metadata(_ context.Context, req resource.Met
 // Schema defines the schema for the resource.
 func (r *subscriptionGroupResource) Schema(_ context.Context, _ resource.SchemaRequest, resp *resource.SchemaResponse) {
 	resp.Schema = schema.Schema{
-		MarkdownDescription: "Manages an App Store Connect subscription group.\n\n" +
-			"A subscription group holds the auto-renewable subscriptions a customer chooses between. " +
-			"Only one subscription in a group can be active at a time, which is what makes upgrades, " +
-			"downgrades and crossgrades possible: a customer moving between levels of the same group " +
-			"keeps one entitlement rather than accumulating several.\n\n" +
-			"The group belongs to an app, and Apple's API cannot create app records — its documentation " +
-			"says to create new apps on the App Store Connect website. Look the app up with the " +
-			"`apple_apps` data source and pass its ID here.",
+		MarkdownDescription: "Manages a group of auto-renewable subscriptions that a customer chooses between.",
 
 		Attributes: map[string]schema.Attribute{
 			"id": schema.StringAttribute{

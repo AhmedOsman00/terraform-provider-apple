@@ -49,28 +49,7 @@ func (r *appScreenshotSetResource) Metadata(_ context.Context, req resource.Meta
 // Schema defines the schema for the resource.
 func (r *appScreenshotSetResource) Schema(_ context.Context, _ resource.SchemaRequest, resp *resource.SchemaResponse) {
 	resp.Schema = schema.Schema{
-		MarkdownDescription: "Manages the product page screenshots for one device size in one language: " +
-			"the images under *Previews and Screenshots* on an App Store version.\n\n" +
-			"Apple groups screenshots into a set per display type — `APP_IPHONE_67` for the 6.7\" " +
-			"iPhone, `APP_IPAD_PRO_3GEN_129` for the 12.9\" iPad and so on — under an " +
-			"`apple_app_store_version_localization`. This resource owns one set and keeps its " +
-			"contents equal to `screenshots`, in order.\n\n" +
-			"Files are tracked by content, not by path. The MD5 of each file is computed at plan time " +
-			"and compared with what Apple holds, so:\n\n" +
-			"- editing an image uploads it again;\n" +
-			"- reordering or renaming files uploads nothing — the existing screenshots are reordered;\n" +
-			"- a screenshot added, removed or replaced by hand in App Store Connect shows as drift and " +
-			"is put back on the next apply.\n\n" +
-			"When the localization already has a set for the display type, it is adopted, and any " +
-			"screenshot in it that the configuration does not name is deleted.\n\n" +
-			"The file parts are sent to the presigned storage URLs Apple issues for each upload, over a " +
-			"separate HTTP client that never carries the App Store Connect API token.\n\n" +
-			"Apple processes each image after upload and checks its pixel dimensions against the " +
-			"display type. An image it rejects fails the apply with Apple's reason, and the rejected " +
-			"upload is removed.\n\n" +
-			"~> Screenshots belong to a version. A version that has been submitted accepts no " +
-			"changes, and the next `apple_app_store_version` starts with Apple's copy of the previous " +
-			"version's screenshots, which this resource then adopts.",
+		MarkdownDescription: "Manages the product page screenshots for one display type in one language, in order.",
 
 		Attributes: map[string]schema.Attribute{
 			"id": schema.StringAttribute{

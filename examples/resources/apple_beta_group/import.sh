@@ -7,6 +7,6 @@ terraform import apple_beta_group.qa 4f1a9c30-7b52-4e18-9d66-2c8a3f5e1b04
 # app.
 terraform import apple_beta_group.qa 6451234567/QA
 
-# Note that is_internal_group is absent from Apple's update request, so a group
-# imported as internal plans a replacement if the configuration does not say
-# is_internal_group = true.
+# is_internal_group is absent from Apple's update request, so it cannot change
+# in place. Left out of the configuration it keeps the imported value; set to
+# the other kind, it plans a replacement.

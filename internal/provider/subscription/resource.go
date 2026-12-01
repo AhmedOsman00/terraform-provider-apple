@@ -44,13 +44,7 @@ func (r *subscriptionResource) Metadata(_ context.Context, req resource.Metadata
 // Schema defines the schema for the resource.
 func (r *subscriptionResource) Schema(_ context.Context, _ resource.SchemaRequest, resp *resource.SchemaResponse) {
 	resp.Schema = schema.Schema{
-		MarkdownDescription: "Manages an auto-renewable subscription in an App Store Connect subscription group.\n\n" +
-			"A subscription created here is not yet sellable. Apple reports it as `MISSING_METADATA` until " +
-			"it has at least one `apple_subscription_localization` and at least one `apple_subscription_price`, " +
-			"which are separate resources because Apple models them as separate records — a subscription " +
-			"carries no name or price of its own.\n\n" +
-			"This resource does not submit the subscription for review. Moving it from `READY_TO_SUBMIT` " +
-			"into review remains a manual step in App Store Connect.",
+		MarkdownDescription: "Manages an auto-renewable subscription in a subscription group.",
 
 		Attributes: map[string]schema.Attribute{
 			"id": schema.StringAttribute{

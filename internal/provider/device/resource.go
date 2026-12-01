@@ -46,11 +46,7 @@ func (r *DeviceResource) Metadata(ctx context.Context, req resource.MetadataRequ
 // Schema defines the schema for the resource.
 func (r *DeviceResource) Schema(ctx context.Context, req resource.SchemaRequest, resp *resource.SchemaResponse) {
 	resp.Schema = schema.Schema{
-		MarkdownDescription: "Manages a device registered with Apple App Store Connect. " +
-			"Devices represent iOS, macOS, tvOS, and visionOS devices that can be used for development and testing. " +
-			"Each device is identified by its UDID (Unique Device Identifier).\n\n" +
-			"~> **Note:** The App Store Connect API cannot delete devices. Destroying this resource disables the " +
-			"device instead and removes it from Terraform state; it remains listed in your Apple Developer account.",
+		MarkdownDescription: "Registers a device for development and ad hoc distribution.",
 
 		Attributes: map[string]schema.Attribute{
 			"id": schema.StringAttribute{

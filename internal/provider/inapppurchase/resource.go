@@ -43,16 +43,7 @@ func (r *inAppPurchaseResource) Metadata(_ context.Context, req resource.Metadat
 // Schema defines the schema for the resource.
 func (r *inAppPurchaseResource) Schema(_ context.Context, _ resource.SchemaRequest, resp *resource.SchemaResponse) {
 	resp.Schema = schema.Schema{
-		MarkdownDescription: "Manages a one-time in-app purchase on an App Store Connect app: a consumable, " +
-			"a non-consumable, or a non-renewing subscription.\n\n" +
-			"Auto-renewable subscriptions are a different Apple resource and are managed by " +
-			"`apple_subscription`. Nothing is shared between the two, price points included.\n\n" +
-			"A purchase created here is not yet sellable. Apple reports it as `MISSING_METADATA` " +
-			"until it has an `apple_in_app_purchase_localization`, an " +
-			"`apple_in_app_purchase_price_schedule` and an `apple_in_app_purchase_availability` — " +
-			"separate resources because Apple models them as separate records.\n\n" +
-			"This resource does not submit the purchase for review. Moving it from `READY_TO_SUBMIT` " +
-			"into review remains a manual step in App Store Connect.",
+		MarkdownDescription: "Manages a one-time in-app purchase: a consumable, a non-consumable or a non-renewing subscription.",
 
 		Attributes: map[string]schema.Attribute{
 			"id": schema.StringAttribute{

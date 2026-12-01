@@ -46,23 +46,7 @@ func (r *userInvitationResource) Metadata(_ context.Context, req resource.Metada
 // Schema defines the schema for the resource.
 func (r *userInvitationResource) Schema(_ context.Context, _ resource.SchemaRequest, resp *resource.SchemaResponse) {
 	resp.Schema = schema.Schema{
-		MarkdownDescription: "Invites somebody to join your App Store Connect team, with the roles and app " +
-			"visibility they will have when they accept. This is the only way to add a member: Apple " +
-			"publishes no endpoint that creates one directly.\n\n" +
-			"!> **Creating this sends a real invitation email.** Point it only at addresses you are " +
-			"entitled to invite.\n\n" +
-			"~> **An accepted invitation stops existing.** Apple destroys the record the moment the " +
-			"person joins and issues a team member in its place, with a different identifier. The " +
-			"resource notices: `accepted` turns true, `user_id` names the member, and the invitation " +
-			"stays in state rather than being planned for recreation — recreating it would be an error, " +
-			"since Apple refuses to invite somebody who is already on the team. Hand the member over to " +
-			"`apple_user` to manage them from then on.\n\n" +
-			"An invitation **lapses after 72 hours**. One that expires or is cancelled outside Terraform " +
-			"is gone from state on the next refresh and sent again on the next apply, which is usually " +
-			"what you want.\n\n" +
-			"Apple publishes no update for an invitation, so changing any of these answers cancels this " +
-			"one and sends another — harmless while it is pending, and an error once it has been " +
-			"accepted. Change the member's roles with `apple_user` instead.",
+		MarkdownDescription: "Invites a person to your App Store Connect team. Creating it sends an invitation email.",
 
 		Attributes: map[string]schema.Attribute{
 			"id": schema.StringAttribute{

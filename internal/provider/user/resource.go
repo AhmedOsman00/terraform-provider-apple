@@ -44,34 +44,7 @@ func (r *userResource) Metadata(_ context.Context, req resource.MetadataRequest,
 // Schema defines the schema for the resource.
 func (r *userResource) Schema(_ context.Context, _ resource.SchemaRequest, resp *resource.SchemaResponse) {
 	resp.Schema = schema.Schema{
-		MarkdownDescription: "Manages what one member of your App Store Connect team can do: their roles, " +
-			"whether they can see every app or only a named few, and whether they may create signing " +
-			"certificates and provisioning profiles.\n\n" +
-			"~> **This resource adopts an existing team member; it cannot create one.** Apple publishes " +
-			"no way to add a person directly — somebody joins by accepting an invitation, which is what " +
-			"`apple_user_invitation` sends. Pointing this at an address that is not already on the team " +
-			"is an error naming that resource.\n\n" +
-			"!> **Destroying this removes the person from the team.** Unlike the records this provider " +
-			"adopts and leaves behind, a user has a real `DELETE`: Apple revokes their access to every " +
-			"app, and the only way back is a fresh invitation they have to accept again. Taking the " +
-			"block out of your configuration is therefore not a no-op.\n\n" +
-			"The pair works the way a new hire actually arrives:\n\n" +
-			"```terraform\n" +
-			"resource \"apple_user_invitation\" \"new_hire\" {\n" +
-			"  email      = \"dev@example.com\"\n" +
-			"  first_name = \"Ada\"\n" +
-			"  last_name  = \"Lovelace\"\n" +
-			"  roles      = [\"DEVELOPER\"]\n" +
-			"}\n\n" +
-			"# Once they have accepted, this takes over — import it, or apply it after the fact.\n" +
-			"resource \"apple_user\" \"new_hire\" {\n" +
-			"  username = \"dev@example.com\"\n" +
-			"  roles    = [\"DEVELOPER\", \"APP_MANAGER\"]\n" +
-			"}\n" +
-			"```\n\n" +
-			"~> The account holder cannot be managed here. `ACCOUNT_HOLDER` is a role Apple reports and " +
-			"refuses to assign, so this resource rejects it at plan time rather than letting an apply " +
-			"fail against the one account that must never lose access.",
+		MarkdownDescription: "Manages a team member's roles and app access. Adopts an existing member; destroying it removes the person from the team.",
 
 		Attributes: map[string]schema.Attribute{
 			"id": schema.StringAttribute{

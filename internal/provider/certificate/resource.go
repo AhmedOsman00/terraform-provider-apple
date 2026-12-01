@@ -46,9 +46,7 @@ func (r *certificateResource) Metadata(_ context.Context, req resource.MetadataR
 // Schema defines the schema for the resource.
 func (r *certificateResource) Schema(_ context.Context, _ resource.SchemaRequest, resp *resource.SchemaResponse) {
 	resp.Schema = schema.Schema{
-		MarkdownDescription: "Manages an Apple App Store Connect Certificate.\n\n" +
-			"Certificates are used for code signing, app distribution, and other Apple development purposes. " +
-			"Once created, certificates cannot be modified - they can only be created or revoked.",
+		MarkdownDescription: "Issues a signing certificate from a certificate signing request, so the private key never enters Terraform.",
 
 		Attributes: map[string]schema.Attribute{
 			"id": schema.StringAttribute{

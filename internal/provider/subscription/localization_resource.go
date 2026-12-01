@@ -42,12 +42,7 @@ func (r *subscriptionLocalizationResource) Metadata(_ context.Context, req resou
 // Schema defines the schema for the resource.
 func (r *subscriptionLocalizationResource) Schema(_ context.Context, _ resource.SchemaRequest, resp *resource.SchemaResponse) {
 	resp.Schema = schema.Schema{
-		MarkdownDescription: "Manages the customer-facing name and description of a subscription in one locale.\n\n" +
-			"This is what a customer actually reads on the App Store and in the system purchase sheet — " +
-			"the `name` on `apple_subscription` is an internal reference name that customers never see. " +
-			"A subscription stays in `MISSING_METADATA` until it has at least one localization.\n\n" +
-			"The locale must be one the app itself supports; Apple rejects a localization for a locale " +
-			"the app has not been localized into.",
+		MarkdownDescription: "Manages a subscription's customer-facing name and description in one language.",
 
 		Attributes: map[string]schema.Attribute{
 			"id": schema.StringAttribute{

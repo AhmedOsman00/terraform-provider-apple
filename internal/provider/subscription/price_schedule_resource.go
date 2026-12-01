@@ -45,42 +45,7 @@ func (r *subscriptionPriceScheduleResource) Metadata(_ context.Context, req reso
 // Schema defines the schema for the resource.
 func (r *subscriptionPriceScheduleResource) Schema(_ context.Context, _ resource.SchemaRequest, resp *resource.SchemaResponse) {
 	resp.Schema = schema.Schema{
-		MarkdownDescription: "Sets every price of an auto-renewable subscription in one request.\n\n" +
-			"This is the bulk counterpart to `apple_subscription_price`. That resource maps onto " +
-			"`POST /v1/subscriptionPrices`, which takes one price point in one territory, so pricing a " +
-			"subscription in all 175 App Store storefronts through it means 175 resources and 175 API " +
-			"calls on apply — and a refresh that lists the subscription's whole price collection once per " +
-			"resource, because Apple publishes no `GET` for a single price. This resource sends the same " +
-			"set as a single `PATCH /v1/subscriptions/{id}` carrying the prices inline, and reads them " +
-			"back in one listing.\n\n" +
-			"Pair it with `apple_subscription_price_point_equalizations`, which maps a base price point " +
-			"to the equivalent point in every other territory: the two together are what App Store " +
-			"Connect's own price matrix does.\n\n" +
-			"A price is never expressed as a number. Apple publishes a catalogue of price points, each " +
-			"fixing a customer price and the developer proceeds for one territory, and a price references " +
-			"one of them. Price point IDs are scoped to the subscription they were read from.\n\n" +
-			"~> **An `apple_subscription_availability` has to exist first.** Apple rejects pricing for a " +
-			"subscription with no availability record, and answers with a message that mentions neither " +
-			"availability nor a territory. Nothing in a price references one, so declare the ordering " +
-			"with `depends_on`.\n\n" +
-			"**How a write works depends on the subscription's state**, which is read first. Before " +
-			"approval (`MISSING_METADATA`, `READY_TO_SUBMIT`, `DEVELOPER_ACTION_NEEDED`) the whole set " +
-			"is sent as one `PATCH`, which Apple reads as the initial price. After approval Apple " +
-			"refuses an initial price, and a price change is a new dated record: the resource sends " +
-			"one `POST /v1/subscriptionPrices` for each territory whose price differs from the one " +
-			"in effect, and deletes a scheduled change the configuration no longer names. A territory " +
-			"the configuration leaves out keeps its price, because a live price cannot be withdrawn, " +
-			"and the apply warns about it.\n\n" +
-			"~> **Apple refuses to change prices while the subscription is in review** " +
-			"(`WAITING_FOR_REVIEW`, `IN_REVIEW`, `PENDING_BINARY_APPROVAL`). Apply again once the " +
-			"review has finished.\n\n" +
-			"~> **This resource cannot be destroyed.** A subscription that has been priced stays priced, " +
-			"and Apple deletes only price changes scheduled for the future — a live price is what the " +
-			"subscription currently costs. `terraform destroy` drops the resource from state and warns; " +
-			"the prices remain in App Store Connect. Deleting the subscription removes them with it.\n\n" +
-			"Do not manage the same subscription with both this resource and `apple_subscription_price`: " +
-			"each write here replaces the subscription's manual price set, so a price only the other " +
-			"resource knows about would be removed behind its back.",
+		MarkdownDescription: "Sets every price of an auto-renewable subscription, in every territory, from one resource.",
 
 		Attributes: map[string]schema.Attribute{
 			"id": schema.StringAttribute{

@@ -42,16 +42,7 @@ func (r *subscriptionGroupLocalizationResource) Metadata(_ context.Context, req 
 // Schema defines the schema for the resource.
 func (r *subscriptionGroupLocalizationResource) Schema(_ context.Context, _ resource.SchemaRequest, resp *resource.SchemaResponse) {
 	resp.Schema = schema.Schema{
-		MarkdownDescription: "Manages the customer-facing name of a subscription group in one locale.\n\n" +
-			"A subscription group's `reference_name` is internal to App Store Connect and customers never " +
-			"see it. This resource holds what they do see: the heading above the list of plans when they " +
-			"choose between the subscriptions in the group, and when they manage or change an existing " +
-			"subscription in Settings.\n\n" +
-			"It is a different record from `apple_subscription_localization`, which names an individual " +
-			"subscription rather than the group it sits in — a group called “Pro” might hold “Pro Monthly” " +
-			"and “Pro Yearly”.\n\n" +
-			"The locale must be one the app itself supports; Apple rejects a localization for a locale " +
-			"the app has not been localized into.",
+		MarkdownDescription: "Manages a subscription group's customer-facing name in one language.",
 
 		Attributes: map[string]schema.Attribute{
 			"id": schema.StringAttribute{

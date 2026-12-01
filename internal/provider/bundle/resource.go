@@ -42,9 +42,7 @@ func (r *bundleIDResource) Metadata(_ context.Context, req resource.MetadataRequ
 // Schema defines the schema for the resource.
 func (r *bundleIDResource) Schema(_ context.Context, _ resource.SchemaRequest, resp *resource.SchemaResponse) {
 	resp.Schema = schema.Schema{
-		MarkdownDescription: "Manages an Apple App Store Connect Bundle ID.\n\n" +
-			"Bundle IDs are used to identify apps and enable app services in the Apple ecosystem. " +
-			"They follow a reverse domain name format (e.g., `com.example.myapp`).",
+		MarkdownDescription: "Manages an App ID (Bundle ID) in the Apple Developer portal.",
 
 		Attributes: map[string]schema.Attribute{
 			"id": schema.StringAttribute{
@@ -73,12 +71,8 @@ func (r *bundleIDResource) Schema(_ context.Context, _ resource.SchemaRequest, r
 					"- `IOS` - iOS platform\n" +
 					"- `MAC_OS` - macOS platform\n" +
 					"- `UNIVERSAL` - all platforms\n\n" +
-					"Apple accepts no other value: tvOS and watchOS App IDs are created as `UNIVERSAL`. " +
-					"Note that Apple stores every Bundle ID as `UNIVERSAL` regardless of what is sent, so this " +
-					"attribute records what was configured rather than what Apple reports back.\n\n" +
-					"Changing it replaces the Bundle ID, with one exception: an imported Bundle ID records Apple's " +
-					"`UNIVERSAL`, and the configured value is adopted in place on the next apply rather than " +
-					"recreating the App ID.",
+					"tvOS and watchOS App IDs are created as `UNIVERSAL`. Changing it replaces the Bundle ID, " +
+					"except after an import, which records `UNIVERSAL` and adopts the configured value in place.",
 				Required:   true,
 				Validators: []validator.String{PlatformValidator},
 				PlanModifiers: []planmodifier.String{

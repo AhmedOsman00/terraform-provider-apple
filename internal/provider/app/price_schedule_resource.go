@@ -46,21 +46,7 @@ func (r *appPriceScheduleResource) Metadata(_ context.Context, req resource.Meta
 // Schema defines the schema for the resource.
 func (r *appPriceScheduleResource) Schema(_ context.Context, _ resource.SchemaRequest, resp *resource.SchemaResponse) {
 	resp.Schema = schema.Schema{
-		MarkdownDescription: "Manages what an app costs.\n\n" +
-			"This is App Store Connect's **Pricing** — the section that blocks a submission with \"You " +
-			"must choose a price tier in Pricing\". Apple has since retired price tiers: a price is now " +
-			"a base territory whose price is equalized into every other storefront, plus the manual " +
-			"prices that override the equalized ones.\n\n" +
-			"A price is never written as a number. Apple publishes a catalogue of price points, each " +
-			"fixing a customer price and the developer proceeds for one territory, and a price " +
-			"references one of them — find the one you want with the `apple_app_price_points` data " +
-			"source. **A free app is a price point of `0`**, not the absence of a schedule.\n\n" +
-			"~> **This resource cannot be destroyed.** Apple publishes no `DELETE` for a price " +
-			"schedule: an app that has been priced stays priced. `terraform destroy` drops it from " +
-			"state and warns. Updates replace the whole schedule, which is what Apple's `POST` does.\n\n" +
-			"Prices already in state are checked for existence rather than refreshed: Apple derives an " +
-			"end date for any price a later one supersedes, and adopting a derived date would show as a " +
-			"permanent diff against a configuration that never set one.",
+		MarkdownDescription: "Manages what an app costs: a price in a base territory that Apple equalizes into every storefront, plus manual prices that override it.",
 
 		Attributes: map[string]schema.Attribute{
 			"id": schema.StringAttribute{

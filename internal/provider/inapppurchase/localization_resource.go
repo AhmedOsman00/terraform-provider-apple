@@ -42,25 +42,7 @@ func (r *inAppPurchaseLocalizationResource) Metadata(_ context.Context, req reso
 // Schema defines the schema for the resource.
 func (r *inAppPurchaseLocalizationResource) Schema(_ context.Context, _ resource.SchemaRequest, resp *resource.SchemaResponse) {
 	resp.Schema = schema.Schema{
-		MarkdownDescription: "Manages the customer-facing name and description of an in-app purchase in one locale.\n\n" +
-			"This is what a customer actually reads on the App Store and in the system purchase sheet — " +
-			"the `name` on `apple_in_app_purchase` is an internal reference name that customers never see. " +
-			"A purchase stays in `MISSING_METADATA` until it has at least one localization.\n\n" +
-			"The locale must be one the app itself supports; Apple rejects a localization for a locale " +
-			"the app has not been localized into.\n\n" +
-			"## Versions\n\n" +
-			"Apple attaches localizations to an *in-app purchase version* — the draft that carries " +
-			"metadata through App Review — rather than to the purchase itself. This resource resolves " +
-			"the version for you: it writes into whichever draft still accepts edits, and creates one " +
-			"when every existing version is in review or already approved, which is what App Store " +
-			"Connect's own UI does when you edit approved metadata. The version it used is reported as " +
-			"`in_app_purchase_version_id`. Versions cannot be deleted, so one created this way outlives the localization.\n\n" +
-			"## Destroying the last localization\n\n" +
-			"Apple requires every version to keep at least one localization, and rejects the deletion " +
-			"of the only one with `409 Cannot delete the last localization`. Destroying it therefore " +
-			"removes it from Terraform state and emits a warning, leaving the record in App Store " +
-			"Connect; deleting the `apple_in_app_purchase` removes it for real. Destroying one of " +
-			"several localizations deletes it normally.",
+		MarkdownDescription: "Manages an in-app purchase's customer-facing name and description in one language.",
 
 		Attributes: map[string]schema.Attribute{
 			"id": schema.StringAttribute{

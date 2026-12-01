@@ -43,16 +43,7 @@ func (r *betaAppLocalizationResource) Metadata(_ context.Context, req resource.M
 // Schema defines the schema for the resource.
 func (r *betaAppLocalizationResource) Schema(_ context.Context, _ resource.SchemaRequest, resp *resource.SchemaResponse) {
 	resp.Schema = schema.Schema{
-		MarkdownDescription: "Manages the text on an app's TestFlight page in one language: the " +
-			"description testers read before they install, the address their feedback goes to, and the " +
-			"marketing and privacy links shown beside it.\n\n" +
-			"This is the half of TestFlight metadata that **survives every build**. The per-build " +
-			"\"What to Test\" note is `apple_beta_build_localization`, and it is replaced with each " +
-			"upload — the same two-lifetime split `apple_app_info_localization` and " +
-			"`apple_app_store_version_localization` have on the App Store side.\n\n" +
-			"An app holds at most one of these per locale. Apple creates one for the app's primary " +
-			"locale on its own, so this resource adopts an existing record when it finds one and creates " +
-			"it otherwise.",
+		MarkdownDescription: "Manages an app's TestFlight page text in one language.",
 
 		Attributes: map[string]schema.Attribute{
 			"id": schema.StringAttribute{

@@ -47,17 +47,7 @@ func (r *subscriptionAvailabilityResource) Metadata(_ context.Context, req resou
 // Schema defines the schema for the resource.
 func (r *subscriptionAvailabilityResource) Schema(_ context.Context, _ resource.SchemaRequest, resp *resource.SchemaResponse) {
 	resp.Schema = schema.Schema{
-		MarkdownDescription: "Manages the territories an auto-renewable subscription is sold in.\n\n" +
-			"A subscription has exactly one availability record, and it is a **prerequisite for pricing**: " +
-			"until one exists, Apple rejects `apple_subscription_price` with a 409 that mentions only " +
-			"\"an error occurred while processing the pricing information\" and never names the missing " +
-			"availability. Create this resource before any `apple_subscription_price`, or let Terraform " +
-			"order it for you by referencing the subscription from both.\n\n" +
-			"~> **This resource cannot be destroyed.** Apple publishes neither `PATCH` nor `DELETE` for " +
-			"an availability: a change is a `POST` that supersedes the previous record, and there is no " +
-			"way to return a subscription to having no availability at all. `terraform destroy` drops it " +
-			"from state and warns; the territories remain as last set. To stop selling in a territory, " +
-			"remove it from `available_territories` — that is a normal in-place update.",
+		MarkdownDescription: "Manages the territories an auto-renewable subscription is sold in. Prices and offers need it first.",
 
 		Attributes: map[string]schema.Attribute{
 			"id": schema.StringAttribute{
