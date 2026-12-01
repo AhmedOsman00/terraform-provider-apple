@@ -396,13 +396,13 @@ Plan:
       App Store listing (deliver replacement) · Pricing in every storefront ·
       Subscriptions and offers · TestFlight (pilot replacement) · Team and
       access · Releasing with the CLI · Adopting an existing account
-      (`terraform export`) · Migrating from fastlane / EAS · Using with OpenTofu ·
+      (`terraform export`) · Migrating from fastlane · Using with OpenTofu ·
       Troubleshooting (Apple error text → cause → fix, starting with the 409s
       already mapped). Written: Getting started, Code signing, App Store
       listing, Pricing in every storefront, Subscriptions and offers,
       TestFlight, Team and access, Releasing, Adopting an existing account,
-      Troubleshooting. Still to write: Migrating from fastlane / EAS, Using
-      with OpenTofu.
+      Migrating from fastlane, Troubleshooting. Still to write: Using with
+      OpenTofu. EAS is out of scope for the migration guide.
 - [ ] A fixed structure for every resource page, via `templates/resources/`
       where the generated page isn't enough: what it is at Apple · lifecycle
       (real create/delete, or adopts and drops) · prerequisites · example ·

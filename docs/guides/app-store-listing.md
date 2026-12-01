@@ -257,6 +257,9 @@ attaching the build through `build_number`.
 
 ## Migrating from fastlane deliver
 
+[Migrating from fastlane](./migrating-from-fastlane.md) maps every fastlane
+tool and gives the order to move in.
+
 `deliver` keeps metadata as text files, one per field, under
 `fastlane/metadata/<locale>/`. Terraform can read those files directly, so you
 can move to the provider without moving your text:

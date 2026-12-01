@@ -222,6 +222,9 @@ state whose read access is a company-wide security boundary.
 
 ## Migrating off match without reissuing
 
+[Migrating from fastlane](./migrating-from-fastlane.md) maps every fastlane
+tool and gives the order to move in.
+
 Pointing the module at a team that already uses match, and letting it issue its
 own certificate, revokes the one match handed out — every build already signed
 with it stops verifying. There are two ways to keep it: read it, or hand it to
