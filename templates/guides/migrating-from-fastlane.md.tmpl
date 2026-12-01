@@ -14,7 +14,7 @@ forgets. This provider keeps the account as **state** instead. A plan shows
 what differs from the configuration before anything changes, and a change made
 by hand in App Store Connect shows up as drift. What cannot be state, such as
 uploading a build or submitting it for review, is done by the
-[`apple` CLI](https://github.com/AhmedOsman00/terraform-provider-apple/tree/main/cli),
+[`apple` CLI](./cli.md),
 one command per step.
 
 You do not have to move everything at once. Each fastlane tool can be

@@ -14,7 +14,7 @@ profiles, an App Store listing, prices, subscriptions, TestFlight groups and a
 team. This guide brings them under Terraform so that the **first plan changes
 nothing**.
 
-The `apple` CLI's `apple terraform export` does most of the work. It reads the
+The `apple` CLI's [`apple terraform export`](./cli-terraform.md) does most of the work. It reads the
 account and writes a configuration holding the values Apple holds, with an
 `import` block beside every resource, and a notes file listing what it left
 out and why.

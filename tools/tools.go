@@ -20,4 +20,4 @@ import (
 
 // Generate the apple CLI's reference, which docs/ cannot hold: tfplugindocs
 // deletes and re-renders that directory.
-//go:generate go -C .. run ./cmd/apple gen-docs cli/docs
+//go:generate go -C .. run ./cmd/apple gen-docs cli/docs --registry docs/guides
