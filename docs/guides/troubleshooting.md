@@ -194,6 +194,22 @@ subscription needs an `apple_subscription_availability` first. The
 availability does not have to include the offer's territory, and the
 subscription does not need a price.
 
+### "Territory Removal Needs the Account Holder"
+
+Apple answers `409` "Subscription availability cannot be removed. - Only
+account holder can remove availability for subscription with state
+(IAP_STATE_READY_FOR_SALE)" when `available_territories` drops a territory
+from a subscription that is for sale. Only the Account Holder may remove one,
+and an API key never acts as the Account Holder, whatever its role.
+
+Sign in to App Store Connect as the Account Holder, remove the territory from
+the subscription's availability, and apply again: the read then matches the
+configuration. Or keep the territory in `available_territories`. A
+subscription cannot be bought in a storefront the app is not sold in, so
+removing the territory from `apple_app_availability` alone already stops
+sales there. Adding a territory needs no such step, and in-app purchases
+accept the removal through the API.
+
 ### `409` "Initial price cannot be created again after subscription is approved"
 
 You should not see this from `apple_subscription_price_schedule`. After
@@ -308,7 +324,7 @@ so:
 | `apple_device` | Disables the device. Apple cannot delete one. |
 | `apple_app_settings`, `apple_app_info`, `apple_app_age_rating_declaration`, `apple_beta_app_review_detail` | Nothing at Apple. These records came with the app and cannot be deleted. |
 | `apple_app_price_schedule`, `apple_app_availability`, and the subscription and in-app purchase availabilities and price schedules | Nothing at Apple. There is no delete; the last values stay in effect. |
-| `apple_app_store_version` | Deletes it only while it is being prepared. Once it is in review, it stays. |
+| `apple_app_store_version` | Deletes it only while it is being prepared. Once it is in review, it stays. A released version, which is what changing `version_string` for the next release replaces, is kept without asking Apple: "Released App Store Version Kept". |
 | `apple_app_store_version_phased_release` | Turns phased release off only before the rollout starts. A running rollout is left alone. |
 | `apple_user_invitation` | Cancels a pending invitation. One already accepted is left, and the member stays on the team. |
 

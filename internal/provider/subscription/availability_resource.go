@@ -316,27 +316,40 @@ func (r *subscriptionAvailabilityResource) write(ctx context.Context, plan *subs
 		nil,
 	)
 	if err != nil {
-		errMsg := err.Error()
-		switch {
-		case strings.Contains(errMsg, "not found") || strings.Contains(errMsg, "404"):
-			diags.AddError(
-				"Subscription or Territory Not Found",
-				fmt.Sprintf("Could not write the availability of subscription '%s': %s\n\n"+
-					"Territories are named by three-letter Apple code — USA, GBR, EGY — not by the "+
-					"two-letter ISO 3166-1 alpha-2 code.", subscriptionID, err.Error()),
-			)
-		default:
-			diags.AddError(
-				"Error Writing Subscription Availability",
-				fmt.Sprintf("Could not write the availability of subscription '%s': %s",
-					subscriptionID, err.Error()),
-			)
-		}
+		diags.AddError(availabilityWriteError(subscriptionID, err))
 		tflog.Error(ctx, "Failed to write subscription availability", map[string]interface{}{"error": err.Error()})
 		return
 	}
 
 	plan.ID = types.StringValue(availability.ID)
+}
+
+// availabilityWriteError maps Apple's refusal of an availability write to a
+// diagnostic summary and detail.
+func availabilityWriteError(subscriptionID string, err error) (string, string) {
+	errMsg := err.Error()
+	switch {
+	// Apple lets only the Account Holder take a storefront away from a
+	// subscription that is for sale, and an API key never acts as the Account
+	// Holder, so no retry or key change gets past it.
+	case strings.Contains(errMsg, "Only account holder can remove availability"):
+		return "Territory Removal Needs the Account Holder",
+			fmt.Sprintf("Could not write the availability of subscription '%s': %s\n\n"+
+				"Apple lets only the Account Holder remove a territory from a subscription that "+
+				"is for sale, and an API key never acts as the Account Holder. Either remove the "+
+				"territory in App Store Connect, signed in as the Account Holder, and apply again, "+
+				"or keep it in available_territories. Adding territories needs no such step.",
+				subscriptionID, errMsg)
+	case strings.Contains(errMsg, "not found") || strings.Contains(errMsg, "404"):
+		return "Subscription or Territory Not Found",
+			fmt.Sprintf("Could not write the availability of subscription '%s': %s\n\n"+
+				"Territories are named by three-letter Apple code — USA, GBR, EGY — not by the "+
+				"two-letter ISO 3166-1 alpha-2 code.", subscriptionID, errMsg)
+	default:
+		return "Error Writing Subscription Availability",
+			fmt.Sprintf("Could not write the availability of subscription '%s': %s",
+				subscriptionID, errMsg)
+	}
 }
 
 // availableInNewTerritories resolves the answer to send, and records it in the

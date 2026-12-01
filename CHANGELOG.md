@@ -19,6 +19,20 @@ BUG FIXES:
 
 BUG FIXES:
 
+* **`apple_app_store_version` no longer asks Apple to delete a released
+  version.** Changing `version_string` after a release replaces the version,
+  and the destroy half sent a `DELETE` Apple refused with four reasons, which
+  the provider then reported as a long warning. It now reads the version's
+  state first and keeps a released version with a one-line warning, "Released
+  App Store Version Kept". A version still being prepared is deleted as
+  before.
+* **`apple_subscription_availability` explains a refused territory
+  removal.** Apple lets only the Account Holder remove a territory from a
+  subscription that is for sale, and answers an API key with a 409. The
+  error is now "Territory Removal Needs the Account Holder", saying to remove
+  it in App Store Connect as the Account Holder or keep it in
+  `available_territories`.
+
 * **`apple_subscription_price_schedule` can schedule a price change before
   the subscription is approved.** A price with a `start_date` on a
   subscription not yet approved failed with HTTP 409 "An error occurred while
