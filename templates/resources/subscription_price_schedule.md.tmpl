@@ -65,7 +65,9 @@ How a write works depends on the subscription's state, which is read first:
 ## Pitfalls
 
 - **After approval, a territory left out keeps its price.** A live price can
-  only be superseded, so the apply warns instead of removing it.
+  only be superseded, so the apply warns instead of removing it, and later
+  plans leave it alone. Removing the territory from the availability does not
+  remove the price: Apple keeps it on record either way.
 - **No price changes while the subscription is in review**
   (`WAITING_FOR_REVIEW`, `IN_REVIEW`, `PENDING_BINARY_APPROVAL`). Apply again once
   the review has finished.

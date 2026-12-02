@@ -653,10 +653,18 @@ func effectivePrices(reported []models.SubscriptionPrice) map[string]models.Subs
 // plan_type out. Two prices of one territory that state both holds (a price and
 // a scheduled change, configured before approval) are both kept.
 //
+// A price in a territory no state price names is adopted only when
+// adoptUnnamed is set: on import, and before approval, when a write replaces
+// the whole set and would remove it. After approval a write leaves such a
+// price alone, since a live price cannot be withdrawn, so adopting it planned
+// its removal on every run -- a territory taken off the subscription's
+// availability keeps its last price at Apple, and no configuration could clear
+// the diff.
+//
 // Matching is by price point, which is also what makes two prices sharing a
 // price point indistinguishable here. They would differ only by start date, and
 // scheduling the same price twice is not a thing a configuration does.
-func reconcileSchedulePrices(state []subscriptionSchedulePriceModel, reported []models.SubscriptionPrice) []subscriptionSchedulePriceModel {
+func reconcileSchedulePrices(state []subscriptionSchedulePriceModel, reported []models.SubscriptionPrice, adoptUnnamed bool) []subscriptionSchedulePriceModel {
 	pointTerritory := make(map[string]string, len(reported))
 	for _, price := range reported {
 		if point := pricePointOf(price); point != "" {
@@ -671,8 +679,15 @@ func reconcileSchedulePrices(state []subscriptionSchedulePriceModel, reported []
 	}
 
 	statePoints := make(map[string]bool, len(state))
+	stateTerritories := make(map[string]bool, len(state))
 	for _, price := range state {
-		statePoints[price.PricePointID.ValueString()] = true
+		point := price.PricePointID.ValueString()
+		statePoints[point] = true
+		if !price.TerritoryID.IsNull() && !price.TerritoryID.IsUnknown() {
+			stateTerritories[price.TerritoryID.ValueString()] = true
+		} else if territory := pointTerritory[point]; territory != "" {
+			stateTerritories[territory] = true
+		}
 	}
 
 	reconciled := make([]subscriptionSchedulePriceModel, 0, len(effective))
@@ -706,6 +721,10 @@ func reconcileSchedulePrices(state []subscriptionSchedulePriceModel, reported []
 		if statePoints[point] {
 			continue
 		}
+		prior, hasPrior := replaced[priceTerritoryOf(price)]
+		if !adoptUnnamed && !hasPrior && !stateTerritories[priceTerritoryOf(price)] {
+			continue
+		}
 
 		adopted := subscriptionSchedulePriceModel{
 			PricePointID: types.StringValue(point),
@@ -722,7 +741,6 @@ func reconcileSchedulePrices(state []subscriptionSchedulePriceModel, reported []
 			adopted.TerritoryID = types.StringNull()
 		}
 
-		prior, hasPrior := replaced[priceTerritoryOf(price)]
 		if hasPrior {
 			if prior.StartDate.IsNull() {
 				adopted.StartDate = types.StringNull()

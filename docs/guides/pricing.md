@@ -334,8 +334,9 @@ price with a start date:
 - `preserve_current_price = true` keeps existing subscribers at the price
   they signed up at. Only new subscribers pay the new price.
 - A storefront you remove from `prices` keeps its current price, and the apply
-  warns that it was left in place. To stop selling there, remove it from the
-  availability.
+  warns that it was left in place. Later plans do not show it again. To stop
+  selling there, remove it from the availability; Apple still lists the old
+  price afterwards, and the provider ignores it.
 - Apple refuses every price change while the subscription is in review. Apply
   again after the review.
 

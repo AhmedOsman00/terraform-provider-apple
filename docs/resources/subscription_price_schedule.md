@@ -192,7 +192,7 @@ resource "apple_subscription_price_schedule" "pro_monthly" {
 
 - `prices` (Attributes Set) The complete set of prices the subscription should have. A set, because Apple returns them in no particular order and their order carries no meaning. At least one is required — a subscription stays in `MISSING_METADATA` until it has a price.
 
-Before approval every write replaces the whole set, so a price removed from the configuration is removed at Apple. After approval a price already in effect cannot be withdrawn, only superseded by a new one: a territory removed from the configuration keeps its price. (see [below for nested schema](#nestedatt--prices))
+Before approval every write replaces the whole set, so a price removed from the configuration is removed at Apple. After approval a price already in effect cannot be withdrawn, only superseded by a new one: a territory removed from the configuration keeps its price, and a refresh does not read a price in a territory the configuration does not name back into state. (see [below for nested schema](#nestedatt--prices))
 - `subscription_id` (String) The ID of the `apple_subscription` these prices apply to. Cannot be changed after creation.
 
 ### Read-Only
@@ -225,7 +225,9 @@ terraform import apple_subscription_price_schedule.pro_annual 6740021496
 ## Pitfalls
 
 - **After approval, a territory left out keeps its price.** A live price can
-  only be superseded, so the apply warns instead of removing it.
+  only be superseded, so the apply warns instead of removing it, and later
+  plans leave it alone. Removing the territory from the availability does not
+  remove the price: Apple keeps it on record either way.
 - **No price changes while the subscription is in review**
   (`WAITING_FOR_REVIEW`, `IN_REVIEW`, `PENDING_BINARY_APPROVAL`). Apply again once
   the review has finished.

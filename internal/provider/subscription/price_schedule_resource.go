@@ -73,7 +73,8 @@ func (r *subscriptionPriceScheduleResource) Schema(_ context.Context, _ resource
 					"Before approval every write replaces the whole set, so a price removed from the " +
 					"configuration is removed at Apple. After approval a price already in effect cannot " +
 					"be withdrawn, only superseded by a new one: a territory removed from the " +
-					"configuration keeps its price.",
+					"configuration keeps its price, and a refresh does not read a price in a territory " +
+					"the configuration does not name back into state.",
 				Required: true,
 				Validators: []validator.Set{
 					setvalidator.SizeAtLeast(1),
@@ -196,8 +197,26 @@ func (r *subscriptionPriceScheduleResource) Read(ctx context.Context, req resour
 		return
 	}
 
+	// Before approval a write replaces the whole price set, so a price in a
+	// territory the configuration does not name has to show in the plan: the
+	// next write removes it. After approval nothing removes it, and adopting
+	// it would plan its removal forever.
+	subscription, err := r.client.GetSubscription(subscriptionID)
+	if err != nil {
+		resp.Diagnostics.AddError(
+			"Error Reading Subscription Price Schedule",
+			fmt.Sprintf("Could not read subscription '%s': %s", subscriptionID, err.Error()),
+		)
+		return
+	}
+	var subscriptionState models.SubscriptionState
+	if subscription.Attributes.State != nil {
+		subscriptionState = *subscription.Attributes.State
+	}
+	adoptUnnamed := subscriptionState == "" || initialPriceStates[subscriptionState]
+
 	state.ID = types.StringValue(subscriptionID)
-	state.Prices = reconcileSchedulePrices(state.Prices, prices)
+	state.Prices = reconcileSchedulePrices(state.Prices, prices, adoptUnnamed)
 
 	diags = resp.State.Set(ctx, &state)
 	resp.Diagnostics.Append(diags...)
@@ -306,7 +325,7 @@ func (r *subscriptionPriceScheduleResource) ImportState(ctx context.Context, req
 	state := subscriptionPriceScheduleModel{
 		ID:             types.StringValue(req.ID),
 		SubscriptionID: types.StringValue(req.ID),
-		Prices:         reconcileSchedulePrices(nil, prices),
+		Prices:         reconcileSchedulePrices(nil, prices, true),
 	}
 
 	diags := resp.State.Set(ctx, &state)
@@ -463,9 +482,8 @@ func (r *subscriptionPriceScheduleResource) writePriceChanges(ctx context.Contex
 		diags.AddWarning(
 			"Prices Left In Place",
 			fmt.Sprintf("Subscription '%s' has prices in territories the configuration does not name: %s.\n\n"+
-				"A live price cannot be withdrawn, so they were left as they are, and the next plan will "+
-				"show them again. Add them to prices, or narrow the subscription's "+
-				"apple_subscription_availability to stop selling there.",
+				"A live price cannot be withdrawn, so they were left as they are, and Terraform does "+
+				"not track them. Add them to prices to manage them here.",
 				subscriptionID, strings.Join(changes.Unmanaged, ", ")),
 		)
 	}

@@ -69,10 +69,11 @@ func TestPriceScheduleRead(t *testing.T) {
 	scheduled.ID = types.StringValue("sub-1")
 
 	cases := []struct {
-		name    string
-		prices  []string
-		missing bool
-		want    string // price points in state, "" for removed
+		name     string
+		subState string // "" for APPROVED
+		prices   []string
+		missing  bool
+		want     string // price points in state, "" for removed
 	}{
 		{
 			name:    "a deleted subscription removes the schedule",
@@ -105,11 +106,37 @@ func TestPriceScheduleRead(t *testing.T) {
 			},
 			want: "usa-10",
 		},
+		{
+			// A territory taken off the availability keeps its last price at
+			// Apple, and a write after approval cannot withdraw it. Adopting it
+			// planned its removal on every run.
+			name: "after approval a territory the configuration does not name is not adopted",
+			prices: []string{
+				apiPrice("p-now", "usa-9", "USA", ""),
+				apiPrice("p-chn", "chn-9", "CHN", ""),
+			},
+			want: "usa-9",
+		},
+		{
+			// Before approval the next write replaces the whole set, so the
+			// plan has to show the price it will remove.
+			name:     "before approval a territory the configuration does not name is adopted",
+			subState: "READY_TO_SUBMIT",
+			prices: []string{
+				apiPrice("p-now", "usa-9", "USA", ""),
+				apiPrice("p-chn", "chn-9", "CHN", ""),
+			},
+			want: "usa-9,chn-9",
+		},
 	}
 
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
-			ps, client := newPriceServer(t, "APPROVED", strings.Join(tc.prices, ","))
+			subState := tc.subState
+			if subState == "" {
+				subState = "APPROVED"
+			}
+			ps, client := newPriceServer(t, subState, strings.Join(tc.prices, ","))
 			ps.missing = tc.missing
 			s := priceScheduleSchema(t)
 			state := priceState(t, s, scheduled)

@@ -469,7 +469,7 @@ func TestReconcileSchedulePricesKeepsConfiguredValues(t *testing.T) {
 	monthly := models.SubscriptionPlanType("MONTHLY")
 	reconciled := reconcileSchedulePrices(configured, []models.SubscriptionPrice{
 		reportedPrice("price-1", "point-usa", "USA", nil, &monthly),
-	})
+	}, true)
 
 	if len(reconciled) != 1 {
 		t.Fatalf("got %d prices, want 1", len(reconciled))
@@ -492,7 +492,7 @@ func TestReconcileSchedulePricesDropsPricesAppleNoLongerReports(t *testing.T) {
 
 	reconciled := reconcileSchedulePrices(configured, []models.SubscriptionPrice{
 		reportedPrice("price-1", "point-usa", "USA", nil, nil),
-	})
+	}, true)
 
 	if len(reconciled) != 1 {
 		t.Fatalf("got %d prices, want 1", len(reconciled))
@@ -511,7 +511,7 @@ func TestReconcileSchedulePricesAdoptsUnknownPrices(t *testing.T) {
 
 	reconciled := reconcileSchedulePrices(nil, []models.SubscriptionPrice{
 		reportedPrice("price-2", "point-gbr", "GBR", &startDate, &monthly),
-	})
+	}, true)
 
 	if len(reconciled) != 1 {
 		t.Fatalf("got %d prices, want 1", len(reconciled))
@@ -547,7 +547,7 @@ func TestReconcileSchedulePricesSkipsPricesWithoutAPricePoint(t *testing.T) {
 			ID:            "price-4",
 			Relationships: &models.SubscriptionPriceRelationships{},
 		},
-	})
+	}, true)
 
 	if len(reconciled) != 0 {
 		t.Fatalf("got %d prices, want 0: neither reported a price point", len(reconciled))
@@ -913,7 +913,7 @@ func TestReconcileSchedulePricesAdoptsUpfrontAsUnset(t *testing.T) {
 
 	reconciled := reconcileSchedulePrices(nil, []models.SubscriptionPrice{
 		reportedPrice("price-1", "point-usa", "USA", nil, &upfront),
-	})
+	}, true)
 
 	if len(reconciled) != 1 {
 		t.Fatalf("got %d prices, want 1", len(reconciled))
@@ -936,7 +936,7 @@ func TestReconcileSchedulePricesIgnoresPriceHistory(t *testing.T) {
 		preservedPrice(reportedPrice("price-old", "point-usa-8", "USA", nil, nil)),
 		reportedPrice("price-ended", "point-usa-7", "USA", nil, nil),
 		reportedPrice("price-new", "point-usa-9", "USA", &changed, nil),
-	})
+	}, true)
 
 	if len(reconciled) != 1 {
 		t.Fatalf("got %d prices, want 1: only the price in effect is the price", len(reconciled))
@@ -963,7 +963,7 @@ func TestReconcileSchedulePricesAdoptsAChangeMadeByHand(t *testing.T) {
 	reconciled := reconcileSchedulePrices(configured, []models.SubscriptionPrice{
 		reportedPrice("price-old", "point-usa-8", "USA", nil, &upfront),
 		reportedPrice("price-new", "point-usa-9", "USA", &changed, &upfront),
-	})
+	}, true)
 
 	if len(reconciled) != 1 {
 		t.Fatalf("got %d prices, want 1", len(reconciled))
@@ -998,7 +998,7 @@ func TestReconcileSchedulePricesKeepsExplicitUpfront(t *testing.T) {
 
 	reconciled := reconcileSchedulePrices(configured, []models.SubscriptionPrice{
 		reportedPrice("price-new", "point-usa-9", "USA", nil, &upfront),
-	})
+	}, true)
 
 	if len(reconciled) != 1 {
 		t.Fatalf("got %d prices, want 1", len(reconciled))
@@ -1020,7 +1020,7 @@ func TestReconcileSchedulePricesKeepsAScheduleConfiguredBeforeApproval(t *testin
 	reconciled := reconcileSchedulePrices(configured, []models.SubscriptionPrice{
 		reportedPrice("price-1", "point-usa-8", "USA", nil, nil),
 		reportedPrice("price-2", "point-usa-9", "USA", &later, nil),
-	})
+	}, true)
 
 	if len(reconciled) != 2 {
 		t.Fatalf("got %d prices, want both configured prices", len(reconciled))
