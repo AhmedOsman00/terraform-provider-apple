@@ -705,7 +705,13 @@ cross-variable validation.
     subscription — a price only the other resource knows about would come off
     behind its back. After approval nothing comes off: a live price can only be
     superseded, so a territory the plan leaves out keeps its price and the
-    apply warns.
+    apply warns. `Read` then does **not** adopt it: it asks the
+    subscription's state and passes `reconcileSchedulePrices` an
+    `adoptUnnamed` that is true only before approval (when the next write
+    would remove the price, so the plan must show it) and on import.
+    Adopting it after approval planned its removal on every run, which no
+    configuration could clear: a territory taken off the availability keeps its
+    last price at Apple (CHN on a live app, 1.0.0-rc.1).
   - **Apple lists the price history beside the price.** Ended records and
     `preserved` ones (the old price kept for existing subscribers) come back
     from `GET /v1/subscriptions/{id}/prices` too. `effectivePrices` reduces them

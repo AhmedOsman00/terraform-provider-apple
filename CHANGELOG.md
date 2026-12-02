@@ -19,6 +19,15 @@ BUG FIXES:
 
 BUG FIXES:
 
+* **`apple_subscription_price_schedule` no longer plans to remove a price
+  it cannot remove.** After approval, a price in a territory the
+  configuration does not name stays at Apple, since a live price can only be
+  superseded. The refresh still read it into state, so every plan showed it
+  being removed and every apply warned "Prices Left In Place". That included a
+  territory taken off the subscription's availability, which Apple keeps a
+  price for anyway. A refresh after approval now reads only the territories
+  the configuration names. Before approval, when the next write would remove
+  such a price, the plan still shows it.
 * **`apple_app_store_version` no longer asks Apple to delete a released
   version.** Changing `version_string` after a release replaces the version,
   and the destroy half sent a `DELETE` Apple refused with four reasons, which
