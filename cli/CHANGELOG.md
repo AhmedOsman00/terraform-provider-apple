@@ -15,6 +15,16 @@ BREAKING CHANGES:
   xcrun simctl status_bar "$UDID" clear
   ```
 
+FEATURES:
+
+* **`apple release phased status` shows how far the rollout has reached.**
+  Next to the day it prints the share of users with automatic updates that
+  day reaches (`Day 3 of 7 (5% of users with automatic updates)`) and the day
+  the rollout started. `--json` carries them as `user_percent` and
+  `start_date`. Apple's API reports the day and not the share, so the share
+  comes from Apple's fixed schedule (1, 2, 5, 10, 20, 50 and 100 percent),
+  which `apple release phased --help` now prints.
+
 ## 0.6.0 (November 29, 2026)
 
 FEATURES:

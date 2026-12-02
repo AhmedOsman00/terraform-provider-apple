@@ -9,6 +9,13 @@ commands act on the rollout once the version is live, which is an event rather t
 state. Asking for the state a rollout is already in changes nothing and exits 0, so a
 pipeline can run them again safely.
 
+Apple's schedule, as a share of users with automatic updates turned on:
+
+    Day   1   2   3    4    5    6    7
+    %     1   2   5   10   20   50  100
+
+A pause holds the rollout on its day, for up to 30 days in total.
+
 ### Options
 
 ```

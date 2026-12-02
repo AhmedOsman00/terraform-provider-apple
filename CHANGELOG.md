@@ -17,6 +17,12 @@ BUG FIXES:
 
 ## 1.0.0 (Unreleased)
 
+DOCUMENTATION:
+
+* **`apple_app_store_version_phased_release` gives Apple's rollout schedule**:
+  the share of users with automatic updates each of the seven days reaches,
+  and the 30-day limit on pausing.
+
 BUG FIXES:
 
 * **`apple_subscription_price_schedule` no longer plans to remove a price
