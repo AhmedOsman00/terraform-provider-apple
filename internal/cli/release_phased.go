@@ -15,9 +15,36 @@ import (
 type phasedResult struct {
 	Version            string `json:"version"`
 	State              string `json:"state"`
+	StartDate          string `json:"start_date,omitempty"`
 	CurrentDayNumber   *int   `json:"current_day_number,omitempty"`
+	UserPercent        *int   `json:"user_percent,omitempty"`
 	TotalPauseDuration *int   `json:"total_pause_duration,omitempty"`
 	Changed            bool   `json:"changed"`
+}
+
+// phasedSchedule is the share of users with automatic updates who get the
+// version on each day of a phased release, from Apple's "Release a version
+// update in phases". Apple's API reports the day and not the share; App Store
+// Connect shows the share from this same fixed schedule.
+var phasedSchedule = [7]int{1, 2, 5, 10, 20, 50, 100}
+
+// phasedScheduleHelp is the schedule as help text.
+const phasedScheduleHelp = "Apple's schedule, as a share of users with automatic updates turned on:\n\n" +
+	"    Day   1   2   3    4    5    6    7\n" +
+	"    %     1   2   5   10   20   50  100\n\n" +
+	"A pause holds the rollout on its day, for up to 30 days in total."
+
+// userPercent is the share of users a rollout on day has reached, or nil for a
+// rollout that has not started, has finished, or reports no day.
+func userPercent(state string, day *int) *int {
+	if day == nil || *day < 1 || *day > len(phasedSchedule) {
+		return nil
+	}
+	if state != models.PhasedReleaseStateActive && state != models.PhasedReleaseStatePaused {
+		return nil
+	}
+	percent := phasedSchedule[*day-1]
+	return &percent
 }
 
 // phasedAction is one of the rollout commands: the state it asks for, and the
@@ -62,7 +89,7 @@ func newReleasePhasedCommand(a *app) *cobra.Command {
 		Long: "The apple_app_store_version_phased_release resource turns a phased release on; these\n" +
 			"commands act on the rollout once the version is live, which is an event rather than\n" +
 			"state. Asking for the state a rollout is already in changes nothing and exits 0, so a\n" +
-			"pipeline can run them again safely.",
+			"pipeline can run them again safely.\n\n" + phasedScheduleHelp,
 	}
 	cmd.AddCommand(newReleasePhasedStatusCommand(a))
 	for _, action := range phasedActions {
@@ -77,7 +104,11 @@ func newReleasePhasedStatusCommand(a *app) *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "status VERSION",
 		Short: "Show VERSION's phased release: its state, day and time spent paused",
-		Args:  exactArgs(1),
+		Long: "Shows the phased release of VERSION: INACTIVE until the version is released, then ACTIVE,\n" +
+			"PAUSED or COMPLETE. During the rollout it also shows the day, the share of users it has\n" +
+			"reached and the day it started. Apple reports the day, not the share, so the share is read\n" +
+			"from the fixed schedule, the same way App Store Connect shows it.\n\n" + phasedScheduleHelp,
+		Args: exactArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			phased, err := findPhasedRelease(a, &app, args[0])
 			if err != nil {
@@ -177,10 +208,13 @@ func findPhasedRelease(a *app, app *target, version string) (*models.AppStoreVer
 }
 
 func phasedResultOf(version string, phased *models.AppStoreVersionPhasedRelease, changed bool) phasedResult {
+	state := orNone(stringValue(phased.Attributes.PhasedReleaseState))
 	return phasedResult{
 		Version:            version,
-		State:              orNone(stringValue(phased.Attributes.PhasedReleaseState)),
+		State:              state,
+		StartDate:          stringValue(phased.Attributes.StartDate),
 		CurrentDayNumber:   phased.Attributes.CurrentDayNumber,
+		UserPercent:        userPercent(state, phased.Attributes.CurrentDayNumber),
 		TotalPauseDuration: phased.Attributes.TotalPauseDuration,
 		Changed:            changed,
 	}
@@ -188,8 +222,15 @@ func phasedResultOf(version string, phased *models.AppStoreVersionPhasedRelease,
 
 func logPhased(a *app, result phasedResult) {
 	a.logf("Phased release of %s: %s", result.Version, result.State)
+	if result.StartDate != "" {
+		a.logf("  Started %s", result.StartDate)
+	}
 	if result.CurrentDayNumber != nil {
-		a.logf("  Day %d of 7", *result.CurrentDayNumber)
+		if result.UserPercent != nil {
+			a.logf("  Day %d of 7 (%d%% of users with automatic updates)", *result.CurrentDayNumber, *result.UserPercent)
+		} else {
+			a.logf("  Day %d of 7", *result.CurrentDayNumber)
+		}
 	}
 	if result.TotalPauseDuration != nil && *result.TotalPauseDuration > 0 {
 		a.logf("  Paused for %d day(s) so far", *result.TotalPauseDuration)

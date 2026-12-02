@@ -16,6 +16,16 @@ Releases a version over seven days to users with automatic updates turned on,
 rather than to all of them at once. Anyone can download the new version from the
 App Store throughout.
 
+Apple's schedule is fixed. Each day of the rollout reaches a larger share of the
+users with automatic updates:
+
+| Day | 1 | 2 | 3 | 4 | 5 | 6 | 7 |
+|---|---|---|---|---|---|---|---|
+| Users with automatic updates | 1% | 2% | 5% | 10% | 20% | 50% | 100% |
+
+A pause holds the rollout on its day, for up to 30 days in total. Apple's API
+reports the day and not the share; `apple release phased status` shows both.
+
 The resource's presence is the setting. Apple moves its `state` on by itself:
 `INACTIVE` until the version is released, `ACTIVE` during the rollout and
 `COMPLETE` after day 7. `state` is therefore read-only here, so Apple moving it

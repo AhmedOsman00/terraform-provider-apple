@@ -126,7 +126,7 @@ func (f *fakeConnect) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 			fmt.Fprint(w, `{"data":null}`)
 			return
 		}
-		fmt.Fprintf(w, `{"data":{"type":"appStoreVersionPhasedReleases","id":"P-%s","attributes":{"phasedReleaseState":%q,"currentDayNumber":3,"totalPauseDuration":1}}}`, versionID, state)
+		fmt.Fprintf(w, `{"data":{"type":"appStoreVersionPhasedReleases","id":"P-%s","attributes":{"phasedReleaseState":%q,"startDate":"2026-12-01T08:00:00-08:00","currentDayNumber":3,"totalPauseDuration":1}}}`, versionID, state)
 
 	case r.Method == http.MethodPatch && strings.HasPrefix(r.URL.Path, "/v1/appStoreVersionPhasedReleases/P-"):
 		versionID := strings.TrimPrefix(r.URL.Path, "/v1/appStoreVersionPhasedReleases/P-")
@@ -141,7 +141,7 @@ func (f *fakeConnect) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		state := body.Data.Attributes.PhasedReleaseState
 		f.phased[versionID] = state
 		f.phasedWrites = append(f.phasedWrites, versionID+" "+state)
-		fmt.Fprintf(w, `{"data":{"type":"appStoreVersionPhasedReleases","id":"P-%s","attributes":{"phasedReleaseState":%q,"currentDayNumber":3,"totalPauseDuration":1}}}`, versionID, state)
+		fmt.Fprintf(w, `{"data":{"type":"appStoreVersionPhasedReleases","id":"P-%s","attributes":{"phasedReleaseState":%q,"startDate":"2026-12-01T08:00:00-08:00","currentDayNumber":3,"totalPauseDuration":1}}}`, versionID, state)
 
 	case r.Method == http.MethodGet && strings.HasPrefix(r.URL.Path, "/v1/appStoreVersions/") && strings.HasSuffix(r.URL.Path, "/build"):
 		if f.attachedBuild == "" {
