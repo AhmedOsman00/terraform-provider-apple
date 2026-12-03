@@ -91,6 +91,50 @@ func testAccPreCheckBuild(t *testing.T) {
 	}
 }
 
+// historicalVersionStates are the states of a version that no longer stands in
+// the way of a new one: it is on sale, or a later version has replaced it.
+var historicalVersionStates = map[string]bool{
+	"READY_FOR_DISTRIBUTION":      true,
+	"READY_FOR_SALE":              true,
+	"PROCESSING_FOR_DISTRIBUTION": true,
+	"REPLACED_WITH_NEW_VERSION":   true,
+	"REMOVED_FROM_SALE":           true,
+	"DEVELOPER_REMOVED_FROM_SALE": true,
+}
+
+// testAccPreCheckNewVersion skips a test that creates an App Store version
+// when the test app cannot take one. Apple holds one version per platform in
+// flight, and an app whose only version has never been released refuses a
+// second with a 409, "You cannot create a new version of the App in the current
+// state". That is the test app's state, not a provider fault, so these tests
+// skip and name the version in the way. A version left by an interrupted run
+// (99.x) is named the same way, and is the one to delete in App Store Connect.
+func testAccPreCheckNewVersion(t *testing.T) {
+	t.Helper()
+	testAccPreCheckSubscription(t)
+
+	client, err := testAccAPIClient()
+	if err != nil {
+		t.Fatalf("building the API client: %s", err)
+	}
+	versions, err := client.GetAppStoreVersions(testAccAppID(), "IOS")
+	if err != nil {
+		t.Fatalf("listing the test app's iOS versions: %s", err)
+	}
+	for _, v := range versions {
+		state := ""
+		if v.Attributes.AppVersionState != nil {
+			state = *v.Attributes.AppVersionState
+		} else if v.Attributes.AppStoreState != nil {
+			state = *v.Attributes.AppStoreState
+		}
+		if !historicalVersionStates[state] {
+			t.Skipf("skipping: the test app's iOS version %s is %s, and Apple accepts no new version "+
+				"until it is released or deleted", v.Attributes.VersionString, state)
+		}
+	}
+}
+
 // testAccVersionString returns a version string unique to this run.
 //
 // An app holds only one editable version per platform at a time, so a fixed
@@ -348,7 +392,7 @@ func TestAccAppStoreVersionResource_basic(t *testing.T) {
 	copyright := "2026 Terraform " + acctest.RandString(6)
 
 	resource.Test(t, resource.TestCase{
-		PreCheck:                 func() { testAccPreCheckSubscription(t) },
+		PreCheck:                 func() { testAccPreCheckNewVersion(t) },
 		ProtoV6ProviderFactories: testAccProtoV6ProviderFactories,
 		CheckDestroy:             testAccCheckAppStoreVersionDestroy,
 		Steps: []resource.TestStep{
@@ -406,7 +450,7 @@ func TestAccAppStoreVersionResource_build(t *testing.T) {
 	train := os.Getenv(testAccBuildTrainEnvVar)
 
 	resource.Test(t, resource.TestCase{
-		PreCheck:                 func() { testAccPreCheckBuild(t) },
+		PreCheck:                 func() { testAccPreCheckBuild(t); testAccPreCheckNewVersion(t) },
 		ProtoV6ProviderFactories: testAccProtoV6ProviderFactories,
 		CheckDestroy:             testAccCheckAppStoreVersionDestroy,
 		Steps: []resource.TestStep{
@@ -440,7 +484,7 @@ func TestAccAppStoreVersionLocalizationResource_basic(t *testing.T) {
 	promo := "Terraform " + acctest.RandString(10)
 
 	resource.Test(t, resource.TestCase{
-		PreCheck:                 func() { testAccPreCheckSubscription(t) },
+		PreCheck:                 func() { testAccPreCheckNewVersion(t) },
 		ProtoV6ProviderFactories: testAccProtoV6ProviderFactories,
 		CheckDestroy:             testAccCheckAppStoreVersionDestroy,
 		Steps: []resource.TestStep{
@@ -501,7 +545,7 @@ func TestAccAppStoreReviewDetailResource_basic(t *testing.T) {
 	notes := "Terraform test notes " + acctest.RandString(6)
 
 	resource.Test(t, resource.TestCase{
-		PreCheck:                 func() { testAccPreCheckSubscription(t) },
+		PreCheck:                 func() { testAccPreCheckNewVersion(t) },
 		ProtoV6ProviderFactories: testAccProtoV6ProviderFactories,
 		CheckDestroy:             testAccCheckAppStoreVersionDestroy,
 		Steps: []resource.TestStep{
@@ -538,7 +582,7 @@ func TestAccPhasedReleaseResource_basic(t *testing.T) {
 	versionString := testAccVersionString()
 
 	resource.Test(t, resource.TestCase{
-		PreCheck:                 func() { testAccPreCheckSubscription(t) },
+		PreCheck:                 func() { testAccPreCheckNewVersion(t) },
 		ProtoV6ProviderFactories: testAccProtoV6ProviderFactories,
 		CheckDestroy:             testAccCheckAppStoreVersionDestroy,
 		Steps: []resource.TestStep{
