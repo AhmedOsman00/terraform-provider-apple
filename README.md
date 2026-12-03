@@ -35,7 +35,7 @@ terraform {
   required_providers {
     apple = {
       source  = "ahmedosman00/apple"
-      version = "~> 0.1"
+      version = "~> 1.0"
     }
   }
 }
@@ -101,8 +101,8 @@ resource and data source has its own page under [`docs/`](docs/).
 
 ## Status
 
-The provider and the CLI are approaching 1.0; [`ROADMAP.md`](ROADMAP.md)
-says what is left. [`COMPATIBILITY.md`](COMPATIBILITY.md) says what a release
+The provider and the CLI are stable from 1.0.0.
+[`COMPATIBILITY.md`](COMPATIBILITY.md) says what a release
 may change and how a deprecation is announced. Releases are listed in
 [`CHANGELOG.md`](CHANGELOG.md) and, for the CLI, [`cli/CHANGELOG.md`](cli/CHANGELOG.md).
 

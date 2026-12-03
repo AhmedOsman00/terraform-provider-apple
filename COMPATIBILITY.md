@@ -148,8 +148,9 @@ which is the change a major version exists for.
   arrive in a minor release as an addition: older versions cannot use it and
   keep working with everything else. Only a change that would take something
   away from older versions waits for a major.
-- **OpenTofu** is not supported yet. It is planned in
-  [`ROADMAP.md`](ROADMAP.md).
+- **OpenTofu** installs the provider from the OpenTofu Registry; the
+  [OpenTofu guide](docs/guides/opentofu.md) says which release each feature
+  needs.
 - **The CLI** runs on macOS and Linux. Commands that need the keychain or
   `codesign` (`signing install` without `--profiles-only`, and
   `build verify --entitlement`) are macOS only.
