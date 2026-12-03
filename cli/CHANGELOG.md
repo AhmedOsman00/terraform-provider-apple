@@ -1,4 +1,8 @@
-## 1.0.0 (Unreleased)
+## 1.0.0 (December 3, 2026)
+
+The first stable release of the CLI. From here on
+[`COMPATIBILITY.md`](../COMPATIBILITY.md) holds for every 1.x release: nothing it lists is
+removed before 2.0.0, and anything deprecated in 1.x keeps working until then.
 
 BREAKING CHANGES:
 
@@ -14,6 +18,10 @@ BREAKING CHANGES:
   xcrun simctl io "$UDID" screenshot --type=jpeg home.jpg   # JPEG: no alpha channel
   xcrun simctl status_bar "$UDID" clear
   ```
+
+* **`apple terraform export` pins provider `>= 1.0.0, < 2.0.0`.** Release
+  this CLI only after provider 1.0.0. An exported configuration no longer
+  installs a 0.x provider.
 
 FEATURES:
 
