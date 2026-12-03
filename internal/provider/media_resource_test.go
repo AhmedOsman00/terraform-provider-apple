@@ -106,7 +106,7 @@ func TestAccAppScreenshotSetResource_basic(t *testing.T) {
 	}
 
 	resource.Test(t, resource.TestCase{
-		PreCheck:                 func() { testAccPreCheckSubscription(t) },
+		PreCheck:                 func() { testAccPreCheckNewVersion(t) },
 		ProtoV6ProviderFactories: testAccProtoV6ProviderFactories,
 		CheckDestroy:             testAccCheckAppStoreVersionDestroy,
 		Steps: []resource.TestStep{

@@ -206,33 +206,33 @@ func upgradeCases() map[string]upgradeCase {
 			checkDestroy: testAccCheckAppStillExists,
 		},
 		"appStoreVersion": {
-			preCheck:     testAccPreCheckSubscription,
+			preCheck:     testAccPreCheckNewVersion,
 			config:       static(testAccAppStoreVersionConfig(testAccVersionString(), "2026 Terraform Upgrade", "MANUAL")),
 			checkDestroy: testAccCheckAppStoreVersionDestroy,
 		},
 		"appStoreVersionBuild": {
-			preCheck:     testAccPreCheckBuild,
+			preCheck:     func(t *testing.T) { testAccPreCheckBuild(t); testAccPreCheckNewVersion(t) },
 			config:       static(testAccAppStoreVersionBuildConfig(os.Getenv(testAccBuildTrainEnvVar), os.Getenv(testAccBuildNumberEnvVar))),
 			checkDestroy: testAccCheckAppStoreVersionDestroy,
 		},
 		"appStoreVersionLocalization": {
-			preCheck:     testAccPreCheckSubscription,
+			preCheck:     testAccPreCheckNewVersion,
 			config:       static(testAccAppStoreVersionLocalizationConfig(testAccVersionString(), "Terraform "+acctest.RandString(10), `["terraform", "upgrade"]`)),
 			checkDestroy: testAccCheckAppStoreVersionDestroy,
 		},
 		"appStoreReviewDetail": {
-			preCheck:     testAccPreCheckSubscription,
+			preCheck:     testAccPreCheckNewVersion,
 			config:       static(testAccAppStoreReviewDetailConfig(testAccVersionString(), "Terraform upgrade notes "+acctest.RandString(6))),
 			checkDestroy: testAccCheckAppStoreVersionDestroy,
 		},
 		"phasedRelease": {
 			since:        "0.12.0",
-			preCheck:     testAccPreCheckSubscription,
+			preCheck:     testAccPreCheckNewVersion,
 			config:       static(testAccPhasedReleaseConfig(testAccVersionString())),
 			checkDestroy: testAccCheckAppStoreVersionDestroy,
 		},
 		"appScreenshotSet": {
-			preCheck: testAccPreCheckSubscription,
+			preCheck: testAccPreCheckNewVersion,
 			config: func(t *testing.T) string {
 				red := testAccScreenshot(t, "red.png", color.RGBA{R: 200, A: 255})
 				blue := testAccScreenshot(t, "blue.png", color.RGBA{B: 200, A: 255})
