@@ -1,0 +1,11 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Ask a question
+    url: https://github.com/AhmedOsman00/terraform-provider-apple/discussions/categories/q-a
+    about: How to configure something, what an Apple error means, or whether the provider can do X.
+  - name: Suggest an idea
+    url: https://github.com/AhmedOsman00/terraform-provider-apple/discussions/categories/ideas
+    about: A resource, attribute or CLI command you would like to see. Ideas start here before they become issues.
+  - name: Report a security vulnerability
+    url: https://github.com/AhmedOsman00/terraform-provider-apple/security/policy
+    about: Please do not open a public issue for a vulnerability.

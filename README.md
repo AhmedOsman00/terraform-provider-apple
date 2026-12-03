@@ -16,6 +16,11 @@ on the Terraform Registry and the OpenTofu Registry. The companion
 [`apple` CLI](cli/) does what a state cannot describe: uploading a build,
 submitting it for review, and installing signing on a build machine.
 
+Questions and ideas go in
+[Discussions](https://github.com/AhmedOsman00/terraform-provider-apple/discussions);
+[issues](https://github.com/AhmedOsman00/terraform-provider-apple/issues) are
+for bugs.
+
 ## In 60 seconds
 
 Create an App Store Connect API key with the **App Manager** role under
