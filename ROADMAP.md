@@ -174,11 +174,11 @@ invitations; `app` = listing.
         `TestAccMerchantIDResource_validation`, was the test expecting the old
         byte-count message after the switch to character counts; fixed and
         passing.
-  - [ ] `apple_app_store_version_phased_release`: the test is blocked on the
-        test app, which holds an unreleased 1.0, so Apple refuses a second
-        version. fenn-money turns it on for its next release instead (see
-        section 8), which also runs `apple release phased` against a real
-        rollout.
+  - [x] `apple_app_store_version_phased_release` (2026-12-03): the test is
+        blocked on the test app, which holds an unreleased 1.0, so Apple
+        refuses a second version. fenn-money's 1.4.0 release on 1.0.0-rc.1 ran
+        with it on instead, and `apple release phased status 1.4.0` on day 1
+        of the rollout reported `ACTIVE`, day 1, no pause.
   - [x] `apple_ci_workflow` (2026-11-30): `TestAccCiWorkflowResource_basic`
         passed against fenn-money's staging app, connected to Xcode Cloud for
         it, with its default workflow disabled.
@@ -192,9 +192,9 @@ invitations; `app` = listing.
         because on a fenn build it would delete the German note.
   - [x] `apple screenshots capture`: removed for CLI 1.0.0 instead (2026-11-30).
         It only drove `xcrun simctl`, which a script does as well.
-- [ ] Every new resource from section 6 before it ships. Promotional offers
-      and the introductory offers listing ran live on 2026-11-29; phased release
-      waits on fenn-money's next release.
+- [x] Every new resource from section 6 before it ships. Promotional offers
+      and the introductory offers listing ran live on 2026-11-29, phased release
+      on fenn-money's 1.4.0 rollout on 2026-12-03.
 - [x] Settle the one remaining code-level unknown: whether Apple ever answers
       "last localization" 409 when deleting a subscription group localization.
       It does not for a group never submitted (2026-11-30): the only
@@ -429,9 +429,12 @@ Plan:
 - [ ] Sections 1–5 done.
 - [x] Section 6's 1.0 items shipped in a 0.x release first (0.13.0,
       2026-11-29). The next release is 1.0.
-- [ ] One release candidate used by fenn-money for a full release cycle (TestFlight
+- [x] One release candidate used by fenn-money for a full release cycle (TestFlight
       → submit → live) with no manual fixes, with
       `apple_app_store_version_phased_release` turned on and `apple release
-      phased status` run during the rollout.
+      phased status` run during the rollout. Done with fenn-money 1.4.0 on
+      1.0.0-rc.1 (2026-12-03): rolling out, `phased status` reported `ACTIVE`
+      on day 1. Its one problem, a perpetual CHN price diff, is fixed for
+      1.0.0 without an rc.2.
 - [ ] Release provider 1.0.0 and CLI 1.0.0 together, with `MinProviderVersion`
       and the export pin moved to `>= 1.0.0, < 2.0.0`.
