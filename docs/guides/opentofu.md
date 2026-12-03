@@ -47,7 +47,7 @@ terraform {
   required_providers {
     apple = {
       source  = "ahmedosman00/apple"
-      version = "~> 0.1"
+      version = "~> 1.0"
     }
   }
 }
@@ -204,9 +204,9 @@ the CLI configuration from `~/.tofurc`, falling back to `~/.terraformrc` when
 there is none.
 
 ```bash
-MIRROR=~/.tofu-mirror/registry.opentofu.org/ahmedosman00/apple/0.1.0/$(go env GOOS)_$(go env GOARCH)
+MIRROR=~/.tofu-mirror/registry.opentofu.org/ahmedosman00/apple/1.0.0/$(go env GOOS)_$(go env GOARCH)
 mkdir -p "$MIRROR"
-go build -o "$MIRROR/terraform-provider-apple_v0.1.0" .
+go build -o "$MIRROR/terraform-provider-apple_v1.0.0" .
 ```
 
 ```hcl

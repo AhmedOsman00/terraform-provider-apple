@@ -6,7 +6,7 @@ terraform {
   required_providers {
     apple = {
       source  = "ahmedosman00/apple"
-      version = ">= 0.13.0, < 1.0.0"
+      version = ">= 1.0.0, < 2.0.0"
     }
   }
 }

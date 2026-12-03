@@ -20,9 +20,10 @@ const NotesFile = "EXPORT_NOTES.md"
 // each resource it writes first existed and first imported the way its
 // exporter writes it. Raise it when an exporter starts writing a resource,
 // an attribute or an import form that a later release introduced;
-// TestMinProviderVersion holds the per-resource list it is the maximum of.
+// TestMinProviderVersion holds the per-resource list it is the maximum of,
+// never lower than 1.0.0, the release COMPATIBILITY.md's promise starts from.
 // scripts/validate-examples.sh builds the working tree at this version.
-const MinProviderVersion = "0.13.0"
+const MinProviderVersion = "1.0.0"
 
 // providerConstraint allows MinProviderVersion and anything after it within
 // the same major version: a new major may change the schema the export was
