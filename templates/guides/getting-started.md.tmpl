@@ -88,7 +88,7 @@ terraform {
   required_providers {
     apple = {
       source  = "ahmedosman00/apple"
-      version = "~> 0.1"
+      version = "~> 1.0"
     }
   }
 }
@@ -112,9 +112,9 @@ to be. It is the option to choose for anything beyond a scratch experiment,
 because `terraform init` behaves normally and module installation works.
 
 ```bash
-MIRROR=~/.terraform-mirror/registry.terraform.io/ahmedosman00/apple/0.1.0/$(go env GOOS)_$(go env GOARCH)
+MIRROR=~/.terraform-mirror/registry.terraform.io/ahmedosman00/apple/1.0.0/$(go env GOOS)_$(go env GOARCH)
 mkdir -p "$MIRROR"
-go build -o "$MIRROR/terraform-provider-apple_v0.1.0" .
+go build -o "$MIRROR/terraform-provider-apple_v1.0.0" .
 ```
 
 Then in `~/.terraformrc`:
@@ -162,7 +162,7 @@ terraform {
   required_providers {
     apple = {
       source  = "ahmedosman00/apple"
-      version = "~> 0.1"
+      version = "~> 1.0"
     }
   }
 }

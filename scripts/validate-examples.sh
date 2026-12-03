@@ -21,7 +21,7 @@ set -euo pipefail
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 PROVIDER_ADDR="registry.terraform.io/ahmedosman00/apple"
 # Must satisfy every version constraint validated here: the examples pin
-# `~> 0.1`, and the export's golden output pins `>= MinProviderVersion`, so the
+# `~> 1.0`, and the export's golden output pins `>= MinProviderVersion`, so the
 # build takes the export's floor.
 PROVIDER_VERSION="$(sed -n 's/^const MinProviderVersion = "\(.*\)"$/\1/p' "$REPO_ROOT/internal/export/report.go")"
 if [ -z "$PROVIDER_VERSION" ]; then

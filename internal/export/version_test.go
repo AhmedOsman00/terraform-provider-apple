@@ -77,9 +77,15 @@ var introducedIn = map[string]string{
 	"apple_subscription_promotional_offer": "0.13.0",
 }
 
+// stableFloor is the lowest provider release the export pins. The 1.x promise
+// in COMPATIBILITY.md starts at 1.0.0, so the pin never reaches below it, even
+// for an account whose exported types all existed in 0.x.
+const stableFloor = "1.0.0"
+
 // TestMinProviderVersion fails when an exporter names a resource that
 // introducedIn does not list, so adding one means deciding which release it
-// needs, and when MinProviderVersion is not the newest entry.
+// needs, and when MinProviderVersion is not the newest entry or stableFloor,
+// whichever is later.
 func TestMinProviderVersion(t *testing.T) {
 	written := exportedTypes(t)
 	for _, name := range written {
@@ -88,14 +94,14 @@ func TestMinProviderVersion(t *testing.T) {
 		}
 	}
 
-	newest := "0.0.0"
+	newest := stableFloor
 	for _, name := range written {
 		if v, ok := introducedIn[name]; ok && compareVersions(v, newest) > 0 {
 			newest = v
 		}
 	}
 	if MinProviderVersion != newest {
-		t.Errorf("MinProviderVersion is %s, but the newest release an exported resource needs is %s", MinProviderVersion, newest)
+		t.Errorf("MinProviderVersion is %s, but the newest of stableFloor and the releases the exported resources need is %s", MinProviderVersion, newest)
 	}
 }
 

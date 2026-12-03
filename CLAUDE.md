@@ -1213,7 +1213,7 @@ cross-variable validation.
 
 The provider serves `registry.terraform.io/ahmedosman00/apple` (set in `main.go`; lower case because Terraform normalizes source addresses, while the Registry displays the namespace as `AhmedOsman00`). `terraform init` in `examples/` therefore downloads the last released version — to exercise the working tree instead, wire a locally built binary up through a `dev_overrides` block in `~/.terraformrc`, or a filesystem mirror if `init` needs to keep working. Run with `-debug` to attach a debugger.
 
-The examples pin `version = "~> 0.1"` and the export's golden output pins `>= MinProviderVersion`, so `scripts/validate-examples.sh` builds the working tree into a mirror at `MinProviderVersion`, read from `internal/export/report.go`, which satisfies both.
+The examples pin `version = "~> 1.0"` and the export's golden output pins `>= MinProviderVersion`, so `scripts/validate-examples.sh` builds the working tree into a mirror at `MinProviderVersion`, read from `internal/export/report.go`, which satisfies both.
 
 ## Releasing
 
