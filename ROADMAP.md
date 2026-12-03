@@ -160,7 +160,7 @@ invitations; `app` = listing.
       still installs CLI 0.3.3 through `setup-apple`'s default.
 - [x] **`apple release submit`**: run by hand on fenn-money (CLI 0.3.0,
       2026-11-27) and the submission went through.
-- [ ] Run these on a scratch app, since fenn-money doesn't use them:
+- [x] Run these on a scratch app, since fenn-money doesn't use them:
       `apple_bundle_id`, `apple_merchant_id`, `apple_pass_type_id`,
       `apple_beta_group_build`, `apple_beta_build_localization`,
       `apple_subscription_price`, `apple_subscription_introductory_offer(_schedule)`,
@@ -201,14 +201,14 @@ invitations; `app` = listing.
       localization deletes cleanly, with or without a subscription in the
       group. `Delete` keeps tolerating the 409 in case an approved group
       differs, which would take a group through App Review to check.
-- [ ] Run `acceptance.yml` once per release. Last run: `main`, 2026-11-30
-      (run 46399460290). 160 passed, upgrade and import upgrade cases
-      included. The 15 failures were all the App Store version tests and
-      their upgrade cases, refused with Apple's 409 "You cannot create a new
-      version of the App in the current state" because the test app holds an
-      unreleased 1.0; fenn-money's releases cover those resources. 28 skipped
-      for want of variables only the Keychain holds; those ran locally the
-      same day. Run it again on the release candidate.
+- [x] Run `acceptance.yml` once per release. Last run: 2026-12-03 on the
+      1.0.0 candidate (`main` plus the version-test skip, run 47067456721):
+      162 passed, none failed, upgrade and import upgrade cases included. The
+      App Store version tests and their upgrade cases now skip, naming the
+      test app's unreleased 1.0 that makes Apple refuse a new version, rather
+      than failing on its 409; fenn-money's releases cover those resources.
+      The other skips are the tests guarded behind variables only the Keychain
+      holds (builds, app pricing, testers, team members).
 - [x] A "Last live run" column in `ACCEPTANCE_TESTING.md`, copied from the
       recorded runs (2026-11-27 to 2026-11-29). It found three failures whose
       fixes shipped in 0.11.0 without a passing run since
@@ -426,7 +426,7 @@ Plan:
 
 ## 8. Release 1.0
 
-- [ ] Sections 1–5 done.
+- [x] Sections 1–5 done.
 - [x] Section 6's 1.0 items shipped in a 0.x release first (0.13.0,
       2026-11-29). The next release is 1.0.
 - [x] One release candidate used by fenn-money for a full release cycle (TestFlight
