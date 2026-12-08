@@ -3,7 +3,7 @@ module github.com/AhmedOsman00/terraform-provider-apple
 go 1.26.11
 
 require (
-	github.com/golang-jwt/jwt/v5 v5.3.1
+	github.com/golang-jwt/jwt/v5 v5.4.0
 	github.com/hashicorp/go-cleanhttp v0.5.2
 	github.com/hashicorp/go-retryablehttp v0.7.8
 	github.com/hashicorp/hcl/v2 v2.25.0
@@ -17,7 +17,7 @@ require (
 	github.com/zclconf/go-cty v1.20.0
 	golang.org/x/term v0.48.0
 	howett.net/plist v1.0.1
-	software.sslmate.com/src/go-pkcs12 v0.7.4
+	software.sslmate.com/src/go-pkcs12 v0.8.0
 )
 
 require (
